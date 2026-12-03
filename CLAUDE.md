@@ -68,3 +68,5 @@ Every game's start button must have `id="startBtn"`. The smoke test opens the ho
 ## Adding a game
 
 Use `/new-game <idea>` (see `.claude/commands/new-game.md`).
+
+**Sound Sliders** (`games/sound-sliders`): a reading game, not a versus game (so no computer level, sound or tuning). Drag the left slider to sound out each letter, the right one to say the word fast; 200 picture words in packs, optional picture check. Exception to "system fonts only": the Andika latin subset (SIL OFL 1.1) is embedded as base64 `@font-face` "Andika School" so the single-story a shows on every device offline; More settings → Letter a switches to the system font (book a). State in `soundsliders.state`.
