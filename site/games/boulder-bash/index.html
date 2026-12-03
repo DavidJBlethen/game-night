@@ -72,6 +72,8 @@
     <div class="row"><label>Boulders</label><div class="seg" data-k="balls">
       <button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div></div>
     <div class="row"><label>Helper (bigger dozer, smaller truck to guard)</label><div class="seg" data-k="helper" id="helperSeg"></div></div>
+    <div class="row"><label>Dozer drive (Exact = sticks right under your finger)</label><div class="seg" data-k="drive">
+      <button data-v="smooth">Smooth</button><button data-v="exact">Exact</button></div></div>
     <details class="tune"><summary>Tuning</summary>
       <div id="tuneRows"></div>
       <button class="go alt" id="tuneReset" type="button">Reset tuning</button>
@@ -110,7 +112,8 @@ const TUNE_SPEC=[
   ['dozerSize','Dozer size',30,70,1,v=>Math.round(v/0.46)+'%'],
 ];
 const AI={easy:{speed:430,react:.35,err:40,attack:.5}, medium:{speed:680,react:.18,err:18,attack:.8}, hard:{speed:880,react:.08,err:6,attack:1}};
-const settings={players:'1',ai:'easy',target:'5',balls:'1',helper:'off'};
+const settings={players:'1',ai:'easy',target:'5',balls:'1',helper:'off',drive:'smooth'};
+let subLeft=1; // physics sub-steps left in this frame (Exact drive spreads the finger's move over them)
 let T={...TUNE_DEFAULT};
 try{Object.assign(settings,JSON.parse(localStorage.getItem('boulder.settings')||'{}'));}catch(e){}
 try{Object.assign(T,JSON.parse(localStorage.getItem('boulder.tune')||'{}'));}catch(e){}
@@ -143,9 +146,14 @@ function driveDozer(d,dt){
   if(d.human){
     const k=keyDir(d.i);
     if(k){ wantX=k[0]*max; wantY=k[1]*max; d.target=null; }
+    else if(d.target && settings.drive==='exact'){
+      // no easing: arrive at the finger by the end of this frame, in even sub-steps so fast swipes still hit the boulder
+      const [x0,x1,y0,y1]=zone(d), tx=Math.max(x0,Math.min(x1,d.target[0])), ty=Math.max(y0,Math.min(y1,d.target[1]));
+      d.vx=(tx-d.x)/subLeft/dt; d.vy=(ty-d.y)/subLeft/dt; wantX=d.vx; wantY=d.vy;
+    }
     else if(d.target){ const dx=d.target[0]-d.x, dy=d.target[1]-d.y, dist=Math.hypot(dx,dy); const sp=Math.min(max,dist*9); if(dist>1){ wantX=dx/dist*sp; wantY=dy/dist*sp; } }
   } else { const dx=d.ai.tx-d.x, dy=d.ai.ty-d.y, dist=Math.hypot(dx,dy), sp=Math.min(max,dist*7); if(dist>1){ wantX=dx/dist*sp; wantY=dy/dist*sp; } }
-  const acc=7000*dt; const ddx=wantX-d.vx, ddy=wantY-d.vy, dl=Math.hypot(ddx,ddy);
+  const acc=(d.human&&settings.drive==='exact'?1e9:7000)*dt; const ddx=wantX-d.vx, ddy=wantY-d.vy, dl=Math.hypot(ddx,ddy);
   if(dl<=acc){ d.vx=wantX; d.vy=wantY; } else { d.vx+=ddx/dl*acc; d.vy+=ddy/dl*acc; }
   d.x+=d.vx*dt; d.y+=d.vy*dt;
   const [x0,x1,y0,y1]=zone(d);
@@ -408,7 +416,7 @@ muteBtn.onclick=()=>{ sfx.unlock(); sfx.toggle(); syncMute(); }; syncMute();
 addEventListener('keydown',e=>{ if(e.code==='Enter' && (phase==='menu'||phase==='results')) start(); });
 
 let last=performance.now();
-function frame(now){ const dt=Math.min(.05,(now-last)/1000); last=now; const n=Math.ceil(dt/.006); for(let i=0;i<n;i++) update(dt/n);
+function frame(now){ const dt=Math.min(.05,(now-last)/1000); last=now; const n=Math.ceil(dt/.006); for(let i=0;i<n;i++){ subLeft=n-i; update(dt/n); }
   for(const d of dozers) sfx.engine(d.i,Math.hypot(d.vx,d.vy),phase==='play'||phase==='count'||phase==='over');
   draw(); requestAnimationFrame(frame); }
 addEventListener('resize',resize); if(window.visualViewport) visualViewport.addEventListener('resize',resize);
