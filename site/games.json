@@ -42,5 +42,16 @@
       "Touch or mouse"
     ],
     "color": "#d94f8a"
+  },
+  {
+    "folder": "car-wash-match",
+    "title": "Car Wash Match",
+    "blurb": "Muddy cars roll in. Tap the brush that matches the color, shape or color word to scrub them shiny.",
+    "chips": [
+      "1–2 players",
+      "vs computer",
+      "Colors & shapes"
+    ],
+    "color": "#29b6f6"
   }
 ]
