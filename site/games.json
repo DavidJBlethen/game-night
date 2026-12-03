@@ -53,5 +53,16 @@
       "Colors & shapes"
     ],
     "color": "#29b6f6"
+  },
+  {
+    "folder": "job-site",
+    "title": "Job Site",
+    "blurb": "Read the job, pick the right machine. Build a road, a house, a pond and a playground one step at a time.",
+    "chips": [
+      "1–2 players",
+      "vs computer",
+      "Reading & thinking"
+    ],
+    "color": "#ff8c1a"
   }
 ]

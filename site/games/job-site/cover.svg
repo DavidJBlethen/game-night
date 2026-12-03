@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">
+  <defs>
+    <linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd8ff"/><stop offset="1" stop-color="#e3f4ff"/></linearGradient>
+    <clipPath id="new"><rect x="0" y="0" width="150" height="200"/></clipPath>
+  </defs>
+  <rect width="320" height="200" fill="url(#s)"/>
+  <rect y="84" width="320" height="76" fill="#7cc36b"/>
+  <!-- job sign -->
+  <rect x="14" y="8" width="292" height="34" rx="9" fill="#fffdf6" stroke="#ffbe0b" stroke-width="3"/>
+  <rect x="20" y="12" width="38" height="26" rx="5" fill="#f1ece0"/>
+  <g transform="translate(22 15) scale(.34)">
+    <circle cx="80" cy="50" r="16" fill="#1d2430"/><rect x="60" y="38" width="10" height="8" fill="#1d2430"/><rect x="10" y="32" width="54" height="22" rx="4" fill="#1d2430"/>
+    <rect x="18" y="8" width="38" height="5" fill="#1d2430"/><path d="M24 32V12M50 32V12" stroke="#1d2430" stroke-width="3"/><circle cx="22" cy="56" r="10" fill="#1d2430"/>
+  </g>
+  <text x="66" y="30" font-family="ui-rounded,system-ui,sans-serif" font-weight="800" font-size="14" fill="#2b2d42">Squash the asphalt flat and smooth.</text>
+  <!-- road: rolled on the left, fresh on the right -->
+  <rect y="104" width="320" height="42" fill="#2a2c30"/>
+  <g fill="#3b3e44"><ellipse cx="200" cy="114" rx="10" ry="3"/><ellipse cx="250" cy="130" rx="12" ry="3"/><ellipse cx="292" cy="118" rx="9" ry="3"/><ellipse cx="226" cy="138" rx="8" ry="2.5"/></g>
+  <g stroke="#fff" stroke-opacity=".5" stroke-width="1.5" fill="none"><path d="M220 104q-5-7 1-13M262 104q-5-7 1-13M300 104q-5-7 1-13"/></g>
+  <rect y="104" width="150" height="12" fill="#fff" fill-opacity=".06"/>
+  <!-- cones -->
+  <g fill="#ff8c1a"><path d="M14 104l7-20 7 20z"/><path d="M292 104l7-20 7 20z"/></g>
+  <g fill="#fff"><rect x="17" y="94" width="8" height="3"/><rect x="295" y="94" width="8" height="3"/></g>
+  <!-- roller -->
+  <g transform="translate(96 46) scale(1.15)">
+    <circle cx="80" cy="50" r="16" fill="#9aa0a6"/><circle cx="80" cy="50" r="7" fill="#6b7178"/>
+    <rect x="60" y="38" width="10" height="8" rx="1" fill="#c98f00"/><rect x="10" y="32" width="54" height="22" rx="4" fill="#f5b700"/>
+    <path d="M24 32V12M50 32V12" stroke="#333" stroke-width="3"/><rect x="18" y="8" width="38" height="5" rx="2" fill="#333"/><rect x="30" y="24" width="12" height="8" rx="2" fill="#333"/>
+    <circle cx="22" cy="56" r="10" fill="#22252b"/><circle cx="22" cy="56" r="4.5" fill="#b9c0c8"/>
+  </g>
+  <!-- card panel -->
+  <rect y="158" width="320" height="42" fill="#1c1810"/><rect y="158" width="320" height="3" fill="#ffbe0b"/>
+  <g fill="#fffdf6" stroke="#0005" stroke-width="2">
+    <rect x="22" y="165" width="60" height="30" rx="7"/><rect x="96" y="165" width="60" height="30" rx="7"/>
+    <rect x="166" y="165" width="60" height="30" rx="7"/><rect x="240" y="165" width="60" height="30" rx="7"/>
+  </g>
+  <rect x="160" y="161" width="72" height="38" rx="10" fill="none" stroke="#ffec78" stroke-width="3"/>
+  <!-- tiny machines on cards -->
+  <g transform="translate(32 168) scale(.4)"><rect x="6" y="50" width="64" height="16" rx="8" fill="#2b2b33"/><rect x="12" y="34" width="54" height="18" rx="3" fill="#f5b700"/><rect x="16" y="12" width="26" height="24" rx="3" fill="#f5b700"/><path d="M80 16h9l9 26-6 24H79l7-24z" fill="#9aa0a6"/></g>
+  <g transform="translate(106 168) scale(.4)"><rect x="8" y="46" width="86" height="6" fill="#3a3f47"/><path d="M4 16h60l-4 30H10z" fill="#ff8c1a"/><rect x="68" y="22" width="26" height="26" rx="3" fill="#f5b700"/><circle cx="20" cy="56" r="9" fill="#22252b"/><circle cx="82" cy="56" r="9" fill="#22252b"/></g>
+  <g transform="translate(176 168) scale(.4)"><circle cx="80" cy="50" r="16" fill="#9aa0a6"/><rect x="10" y="32" width="54" height="22" rx="4" fill="#f5b700"/><path d="M24 32V12M50 32V12" stroke="#333" stroke-width="3"/><rect x="18" y="8" width="38" height="5" fill="#333"/><circle cx="22" cy="56" r="10" fill="#22252b"/></g>
+  <g transform="translate(250 168) scale(.4)"><rect x="6" y="52" width="58" height="14" rx="7" fill="#2b2b33"/><rect x="8" y="36" width="50" height="18" rx="3" fill="#f5b700"/><rect x="10" y="18" width="22" height="20" rx="3" fill="#f5b700"/><path d="M48 38L72 8L90 38" stroke="#f5b700" stroke-width="7" fill="none"/><path d="M84 33l14 7-4 15-15-5z" fill="#8a8f96"/></g>
+</svg>

@@ -1,6 +1,6 @@
 # Game Night
 
-Offline-ready games to play together on one phone, tablet or computer: Slot Racer, Froggy Feast, Boulder Bash, Sound Sliders and Car Wash Match.
+Offline-ready games to play together on one phone, tablet or computer: Slot Racer, Froggy Feast, Boulder Bash, Sound Sliders, Car Wash Match and Job Site.
 
 ## Working on it with Claude Code
 
