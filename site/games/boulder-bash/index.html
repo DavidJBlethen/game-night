@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Boulder Bash</title>
+<meta name="theme-color" content="#0b0f13">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+<style>
+  :root{--panel:#1a1712;--ink:#f6f3ee;--mute:#b3a99a;--yellow:#ffbe0b;--blue:#3a86ff}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:#2a2118;color:var(--ink);font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+  #stage{position:fixed;inset:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+  canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .tools{position:absolute;display:flex;gap:6px;z-index:2;left:8px;top:50%;transform:translateY(-50%);flex-direction:column}
+  .land .tools{left:50%;top:8px;transform:translateX(-50%);flex-direction:row}
+  .iconbtn{width:40px;height:40px;border-radius:10px;border:none;background:rgba(20,16,12,.75);color:var(--ink);font-size:18px;cursor:pointer}
+  .banner{position:absolute;left:50%;top:50%;font-size:clamp(28px,7vw,52px);font-weight:900;letter-spacing:.5px;color:#fff;text-shadow:0 3px 0 #000,0 0 18px rgba(0,0,0,.7);pointer-events:none;opacity:0;transition:opacity .2s;white-space:nowrap;transform:translate(-50%,-50%)}
+  #ban2{display:none}
+  .duo #ban1{top:68%}
+  .duo #ban2{display:block;top:32%;transform:translate(-50%,-50%) rotate(180deg)}
+  .duo.land #ban1{top:50%;left:30%;transform:translate(-50%,-50%) rotate(90deg)}
+  .duo.land #ban2{top:50%;left:70%;transform:translate(-50%,-50%) rotate(-90deg)}
+  .overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(20,14,8,.6);backdrop-filter:blur(3px);z-index:5;padding:16px}
+  .hidden{display:none!important}
+  .card{background:var(--panel);border:1px solid #3a3226;border-radius:18px;padding:20px;width:min(440px,100%);max-height:100%;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+  .back{display:inline-block;color:var(--mute);text-decoration:none;font-size:14px;margin-bottom:10px;padding:6px 0}
+  h1{margin:0 0 2px;font-size:30px;letter-spacing:.3px}
+  h1 span{background:repeating-linear-gradient(-45deg,#ffbe0b 0 10px,#1a1712 10px 20px);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1px #ffbe0b}
+  .sub{color:var(--mute);font-size:13px;margin-bottom:12px}
+  .row{margin:12px 0}
+  .row label{display:block;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px}
+  .seg{display:flex;gap:6px;flex-wrap:wrap}
+  .seg button{flex:1;min-width:60px;padding:10px 8px;border-radius:10px;border:1px solid #3a3226;background:#25201a;color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+  .seg button.on{background:var(--yellow);color:#1a1200;border-color:var(--yellow);font-weight:800}
+  .go{display:block;width:100%;margin-top:14px;padding:14px;border:none;border-radius:12px;background:var(--yellow);color:#1a1200;font:inherit;font-size:18px;font-weight:900;cursor:pointer;letter-spacing:.5px;text-align:center;text-decoration:none}
+  .go.alt{background:#332b21;color:var(--ink);margin-top:8px;font-size:15px;font-weight:700}
+  .help{font-size:12px;color:var(--mute);margin-top:12px;line-height:1.5}
+  .help kbd{background:#332b21;border-radius:4px;padding:1px 5px;color:var(--ink);font-family:inherit}
+  .tune{margin-top:14px;border:1px solid #3a3226;border-radius:12px;padding:10px 12px;background:#15120e}
+  .tune summary{cursor:pointer;font-size:15px;min-height:28px}
+  .trow{padding:6px 0}
+  .trow .tl{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+  .trow .tl span:last-child{color:var(--yellow);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .trow input{width:100%;accent-color:var(--yellow);height:28px;margin:2px 0 0}
+  .score{font-size:44px;font-weight:900;text-align:center;margin:8px 0 2px;font-variant-numeric:tabular-nums}
+  .score b{display:inline-block;min-width:1.2em}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c"></canvas>
+  <div class="banner" id="ban1"></div><div class="banner" id="ban2"></div>
+  <div class="tools"><button class="iconbtn" id="menuBtn" title="Menu">☰</button><button class="iconbtn" id="muteBtn" title="Sound">🔊</button></div>
+</div>
+
+<div class="overlay" id="menu">
+  <div class="card">
+    <a class="back" href="../../">← All games</a>
+    <h1>BOULDER <span>BASH</span></h1>
+    <div class="sub">Drive your bulldozer, shove the boulder, and dump it into the other player's truck!</div>
+    <div class="row"><label>Players</label><div class="seg" data-k="players">
+      <button data-v="1">1 vs computer</button><button data-v="2">2 players</button></div></div>
+    <div class="row" id="aiRow"><label>Computer driver</label><div class="seg" data-k="ai">
+      <button data-v="easy">Rookie</button><button data-v="medium">Foreman</button><button data-v="hard">Boss</button></div></div>
+    <div class="row"><label>First to</label><div class="seg" data-k="target">
+      <button data-v="3">3</button><button data-v="5">5</button><button data-v="7">7</button><button data-v="10">10</button></div></div>
+    <div class="row"><label>Boulders</label><div class="seg" data-k="balls">
+      <button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div></div>
+    <div class="row"><label>Helper (bigger dozer, smaller truck to guard)</label><div class="seg" data-k="helper" id="helperSeg"></div></div>
+    <details class="tune"><summary>Tuning</summary>
+      <div id="tuneRows"></div>
+      <button class="go alt" id="tuneReset" type="button">Reset tuning</button>
+    </details>
+    <button class="go" id="startBtn">START DIGGING</button>
+    <div class="help">
+      <b>Touch:</b> put your finger on your half of the site and your dozer drives to it. Push the boulder into the far truck.<br>
+      <b>Keys:</b> Yellow <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> · Blue <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> (with 1 player, either works). Mouse: click and drag.
+    </div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="results">
+  <div class="card">
+    <h1 id="resTitle">Results</h1>
+    <div class="score"><b style="color:var(--yellow)" id="resY">0</b> – <b style="color:var(--blue)" id="resB">0</b></div>
+    <div class="sub" id="resSub" style="text-align:center"></div>
+    <button class="go" id="rematchBtn">PLAY AGAIN</button>
+    <button class="go alt" id="setupBtn">Change setup</button>
+    <a class="go alt" href="../../">All games</a>
+  </div>
+</div>
+
+<script>
+{
+'use strict';
+// World: a 600 × 1000 site. Yellow (player 1) guards the bottom truck, Blue guards the top one.
+const W=600, H=1000, MID=H/2;
+const TUNE_DEFAULT={dozerSpeed:900, ballMax:1500, bounce:0.82, friction:0.3, goal:220, dozerSize:46};
+const TUNE_SPEC=[
+  ['dozerSpeed','Dozer speed',400,1500,10,v=>Math.round(v/9)+'%'],
+  ['ballMax','Boulder top speed',600,2400,20,v=>Math.round(v/15)+'%'],
+  ['bounce','Wall bounce',0.3,1,0.01,v=>Math.round(v*100)+'%'],
+  ['friction','Dirt drag',0,2,0.05,v=>v.toFixed(2)],
+  ['goal','Truck width',120,400,5,v=>Math.round(v/2.2)+'%'],
+  ['dozerSize','Dozer size',30,70,1,v=>Math.round(v/0.46)+'%'],
+];
+const AI={easy:{speed:430,react:.35,err:40,attack:.5}, medium:{speed:680,react:.18,err:18,attack:.8}, hard:{speed:880,react:.08,err:6,attack:1}};
+const settings={players:'1',ai:'easy',target:'5',balls:'1',helper:'off'};
+let T={...TUNE_DEFAULT};
+try{Object.assign(settings,JSON.parse(localStorage.getItem('boulder.settings')||'{}'));}catch(e){}
+try{Object.assign(T,JSON.parse(localStorage.getItem('boulder.tune')||'{}'));}catch(e){}
+const save=()=>{try{localStorage.setItem('boulder.settings',JSON.stringify(settings));localStorage.setItem('boulder.tune',JSON.stringify(T));}catch(e){}};
+
+let dozers=[], balls=[], dust=[], phase='menu', countT=0, score=[0,0];
+const goalHalf=side=>(T.goal/2)*(settings.helper==='p'+(side+1)?0.62:1);   // side 0 = bottom (Yellow), 1 = top (Blue)
+const dozerR=i=>T.dozerSize*(settings.helper==='p'+(i+1)?1.3:1);
+
+function setup(){
+  dozers=[0,1].map(i=>({i, human:i===0||settings.players==='2', x:W/2, y:i?150:H-150, vx:0, vy:0, a:i?Math.PI/2:-Math.PI/2, tread:0,
+    color:i?'#3a86ff':'#ffbe0b', name:i?'Blue':'Yellow', target:null, ai:{t:0,tx:W/2,ty:i?150:H-150}}));
+  balls=[]; for(let k=0;k<+settings.balls;k++) balls.push(newBall(k));
+  score=[0,0]; dust=[];
+  document.getElementById('stage').classList.toggle('duo',settings.players==='2');
+}
+function newBall(k, towards){
+  const n=+settings.balls, x=W/2+(k-(n-1)/2)*90;
+  const y=towards==null?MID:(towards===0?MID+110:MID-110);
+  const dir=towards==null?(Math.random()<.5?1:-1):(towards===0?1:-1); // a little roll toward whoever it's served to
+  return {x,y,vx:(Math.random()-.5)*80,vy:dir*150,r:30,spin:0,ang:Math.random()*6,shape:rockShape(),out:0,live:true};
+}
+function rockShape(){ const pts=[]; for(let i=0;i<11;i++){ pts.push(0.84+Math.random()*0.2); } return pts; }
+
+// ---------- Physics ----------
+function zone(d){ const r=dozerR(d.i), m=6; return d.i===0 ? [r+m, W-r-m, MID+r*0.4, H-r-m] : [r+m, W-r-m, r+m, MID-r*0.4]; }
+function driveDozer(d,dt){
+  const max=d.human?T.dozerSpeed:AI[settings.ai].speed*(T.dozerSpeed/900);
+  let wantX=0, wantY=0;
+  if(d.human){
+    const k=keyDir(d.i);
+    if(k){ wantX=k[0]*max; wantY=k[1]*max; d.target=null; }
+    else if(d.target){ const dx=d.target[0]-d.x, dy=d.target[1]-d.y, dist=Math.hypot(dx,dy); const sp=Math.min(max,dist*9); if(dist>1){ wantX=dx/dist*sp; wantY=dy/dist*sp; } }
+  } else { const dx=d.ai.tx-d.x, dy=d.ai.ty-d.y, dist=Math.hypot(dx,dy), sp=Math.min(max,dist*7); if(dist>1){ wantX=dx/dist*sp; wantY=dy/dist*sp; } }
+  const acc=7000*dt; const ddx=wantX-d.vx, ddy=wantY-d.vy, dl=Math.hypot(ddx,ddy);
+  if(dl<=acc){ d.vx=wantX; d.vy=wantY; } else { d.vx+=ddx/dl*acc; d.vy+=ddy/dl*acc; }
+  d.x+=d.vx*dt; d.y+=d.vy*dt;
+  const [x0,x1,y0,y1]=zone(d);
+  if(d.x<x0){d.x=x0;d.vx=0;} if(d.x>x1){d.x=x1;d.vx=0;} if(d.y<y0){d.y=y0;d.vy=0;} if(d.y>y1){d.y=y1;d.vy=0;}
+  const sp=Math.hypot(d.vx,d.vy);
+  // blade always faces the other truck; the dozer leans a little into sideways moves
+  const base=d.i?Math.PI/2:-Math.PI/2, side=d.vx*(-Math.sin(base))+d.vy*Math.cos(base);
+  const want=base+Math.max(-.45,Math.min(.45,side*0.0006));
+  d.a+=wrap(want-d.a)*Math.min(1,dt*10);
+  d.tread+=sp*dt;
+  if(sp>500 && Math.random()<dt*20) puff(d.x-Math.cos(d.a)*30,d.y-Math.sin(d.a)*30,'rgba(120,90,60,.5)',10);
+}
+const wrap=a=>{while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a;};
+function stepBall(b,dt){
+  if(!b.live){ b.out+=dt; return; }
+  const f=Math.exp(-T.friction*dt); b.vx*=f; b.vy*=f;
+  b.x+=b.vx*dt; b.y+=b.vy*dt;
+  const sp=Math.hypot(b.vx,b.vy); b.ang+=sp/b.r*dt*(b.spin>=0?1:-1);
+  // side walls
+  if(b.x<b.r){ b.x=b.r; if(b.vx<0){ b.vx=-b.vx*T.bounce; clack(sp); } }
+  if(b.x>W-b.r){ b.x=W-b.r; if(b.vx>0){ b.vx=-b.vx*T.bounce; clack(sp); } }
+  // end walls with truck openings
+  for(const side of [0,1]){
+    const gh=goalHalf(side), inMouth=Math.abs(b.x-W/2)<gh-b.r*0.3;
+    const wallY=side===0?H:0, past=side===0? b.y>H-b.r : b.y<b.r;
+    if(past && !inMouth){ b.y=side===0?H-b.r:b.r; if(side===0?b.vy>0:b.vy<0){ b.vy=-b.vy*T.bounce; clack(sp); } }
+    for(const px of [W/2-gh,W/2+gh]){ // goal posts
+      const dx=b.x-px, dy=b.y-wallY, d=Math.hypot(dx,dy);
+      if(d<b.r+8 && d>0){ const nx=dx/d, ny=dy/d, dot=b.vx*nx+b.vy*ny; b.x=px+nx*(b.r+8); b.y=wallY+ny*(b.r+8); if(dot<0){ b.vx-=(1+T.bounce)*dot*nx; b.vy-=(1+T.bounce)*dot*ny; clack(sp);} }
+    }
+    if(side===0? b.y>H+b.r*0.6 : b.y<-b.r*0.6){ goal(b, side===0?1:0); return; }
+  }
+  // dozers
+  for(const d of dozers){
+    const r=dozerR(d.i), dx=b.x-d.x, dy=b.y-d.y, dist=Math.hypot(dx,dy), m=r+b.r;
+    if(dist<m && dist>0){
+      const nx=dx/dist, ny=dy/dist; b.x=d.x+nx*m; b.y=d.y+ny*m;
+      const rvx=b.vx-d.vx, rvy=b.vy-d.vy, dot=rvx*nx+rvy*ny;
+      if(dot<0){ b.vx-=(1+0.9)*dot*nx; b.vy-=(1+0.9)*dot*ny; b.spin=(nx*d.vy-ny*d.vx);
+        const hit=-dot; if(hit>120){ thunk(hit); for(let k=0;k<4;k++) puff(b.x-nx*b.r,b.y-ny*b.r,'rgba(150,115,75,.6)',8); } }
+    }
+  }
+  const s2=Math.hypot(b.vx,b.vy); if(s2>T.ballMax){ b.vx*=T.ballMax/s2; b.vy*=T.ballMax/s2; }
+}
+function ballBalls(){
+  for(let i=0;i<balls.length;i++) for(let j=i+1;j<balls.length;j++){
+    const a=balls[i], b=balls[j]; if(!a.live||!b.live) continue;
+    const dx=b.x-a.x, dy=b.y-a.y, d=Math.hypot(dx,dy), m=a.r+b.r;
+    if(d>0 && d<m){ const nx=dx/d, ny=dy/d, o=(m-d)/2; a.x-=nx*o; a.y-=ny*o; b.x+=nx*o; b.y+=ny*o;
+      const rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny; if(rv<0){ a.vx+=rv*nx; a.vy+=rv*ny; b.vx-=rv*nx; b.vy-=rv*ny; clack(-rv); } }
+  }
+}
+function goal(b, scorer){
+  b.live=false; b.out=0; b.vx=0; b.vy=0; score[scorer]++;
+  for(let k=0;k<18;k++) puff(b.x+(Math.random()-.5)*60,b.y+(Math.random()-.5)*30,'rgba(170,130,85,.7)',14);
+  const win=score[scorer]>=+settings.target;
+  const who=settings.players==='1'?(scorer===0?'You score!':'Computer scores'):`${dozers[scorer].name} scores!`;
+  showBanner(win?(settings.players==='1'?(scorer===0?'You win! 🏆':'Computer wins'):`${dozers[scorer].name} wins! 🏆`):who, 1300);
+  sfx.alarm();
+  if(win){ phase='over'; setTimeout(showResults,1500); return; }
+  const k=balls.indexOf(b); setTimeout(()=>{ if(phase==='play') balls[k]=newBall(k, scorer===0?1:0); }, 1300); // serve toward the player who got scored on
+}
+
+// ---------- Computer driver ----------
+function think(d,dt){
+  const L=AI[settings.ai]; d.ai.t-=dt; if(d.ai.t>0) return; d.ai.t=L.react*(0.7+Math.random()*0.6);
+  const homeY=150, myGoalY=0, live=balls.filter(b=>b.live);
+  if(!live.length){ d.ai.tx=W/2; d.ai.ty=homeY; return; }
+  // most dangerous boulder: closest to my truck, weighting ones coming at me
+  let b=live[0], bs=1e9; for(const x of live){ const s=x.y-(x.vy<0?200:0); if(s<bs){bs=s;b=x;} }
+  const err=()=>(Math.random()*2-1)*L.err;
+  const inMyHalf=b.y<MID+20, slow=Math.hypot(b.vx,b.vy)<350, r=dozerR(1);
+  if(inMyHalf && (slow || b.vy>0) && Math.random()<L.attack){
+    if(d.y<b.y-10){ // behind it: drive through it toward the far truck
+      const gx=W/2, gy=H, dx=gx-b.x, dy=gy-b.y, l=Math.hypot(dx,dy);
+      d.ai.tx=b.x+dx/l*40+err(); d.ai.ty=b.y+dy/l*40+err();
+    } else { // in front of it: go around to get behind
+      d.ai.tx=b.x+(b.x<W/2?1:-1)*(r+b.r+10); d.ai.ty=b.y-(r+b.r);
+    }
+  } else { // defend: stand between boulder and my truck
+    const t=b.vy<0?Math.min(1.2,(b.y-homeY)/Math.max(60,-b.vy)):0;
+    let px=b.x+b.vx*t; while(px<0||px>W){ px=px<0?-px:2*W-px; }
+    const gh=goalHalf(1); d.ai.tx=Math.max(W/2-gh-20,Math.min(W/2+gh+20,px))+err(); d.ai.ty=homeY+(b.y<MID?Math.max(0,b.y-homeY-r-b.r-20)*0.3:0);
+  }
+}
+
+// ---------- Loop ----------
+function update(dt){
+  if(phase==='count'){ countT+=dt; const m=countT<.9?'Ready…':countT<1.8?'Set…':'PUSH!';
+    if(ban1.textContent!==m){ showBanner(m,m==='PUSH!'?700:1000); sfx.beep(m==='PUSH!'?880:440,.12); }
+    if(countT>=1.8) phase='play'; }
+  if(phase==='menu'||phase==='results') return;
+  for(const d of dozers){ if(!d.human && phase==='play') think(d,dt); if(phase!=='count') driveDozer(d,dt); }
+  if(phase==='play'||phase==='over'){ for(const b of balls) stepBall(b,dt); ballBalls(); }
+  for(const p of dust){ p.t+=dt; p.x+=p.vx*dt; p.y+=p.vy*dt; } dust=dust.filter(p=>p.t<p.life);
+}
+function puff(x,y,col,s){ dust.push({x,y,vx:(Math.random()-.5)*80,vy:(Math.random()-.5)*80,t:0,life:.5+Math.random()*.4,col,s}); }
+
+// ---------- View & drawing ----------
+const cv=document.getElementById('c'), ctx=cv.getContext('2d'), stage=document.getElementById('stage');
+const ban1=document.getElementById('ban1'), ban2=document.getElementById('ban2');
+const view={W:0,H:0,dpr:1,s:1,rot:false}; let bg=null;
+function resize(){
+  const r=stage.getBoundingClientRect(), dpr=Math.min(2,devicePixelRatio||1);
+  view.W=r.width; view.H=r.height; view.dpr=dpr; cv.width=Math.round(r.width*dpr); cv.height=Math.round(r.height*dpr);
+  view.rot=r.width>r.height; stage.classList.toggle('land',view.rot);
+  const ww=W+70, wh=H+300; view.s=view.rot?Math.min(r.width/wh,r.height/ww):Math.min(r.width/ww,r.height/wh);
+  renderBg();
+}
+function worldT(c){ c.setTransform(view.dpr,0,0,view.dpr,0,0); c.translate(view.W/2,view.H/2); if(view.rot) c.rotate(Math.PI/2); c.scale(view.s,view.s); c.translate(-W/2,-H/2); }
+function toWorld(sx,sy){ const r=stage.getBoundingClientRect(); let dx=(sx-r.left-view.W/2)/view.s, dy=(sy-r.top-view.H/2)/view.s; if(view.rot){ [dx,dy]=[dy,-dx]; } return [dx+W/2,dy+H/2]; }
+function rng(seed){ return ()=>{ seed=(seed*16807)%2147483647; return (seed-1)/2147483646; }; }
+function renderBg(){
+  bg=document.createElement('canvas'); bg.width=cv.width; bg.height=cv.height; const c=bg.getContext('2d');
+  c.fillStyle='#3b2e22'; c.fillRect(0,0,bg.width,bg.height);
+  worldT(c); const R=rng(7);
+  // gravel apron
+  c.fillStyle='#5b4a39'; c.fillRect(-60,-140,W+120,H+280);
+  // dirt
+  const g=c.createLinearGradient(0,0,0,H); g.addColorStop(0,'#a8773f'); g.addColorStop(.5,'#b98545'); g.addColorStop(1,'#a8773f');
+  c.fillStyle=g; c.fillRect(0,0,W,H);
+  for(let i=0;i<900;i++){ c.fillStyle=`rgba(${R()<.5?'60,40,20':'230,200,150'},${.08+R()*.12})`; c.beginPath(); c.arc(R()*W,R()*H,1+R()*3,0,7); c.fill(); }
+  // old tyre tracks
+  c.strokeStyle='rgba(70,45,20,.18)'; c.lineWidth=14; c.setLineDash([6,8]);
+  for(let i=0;i<5;i++){ c.beginPath(); const x=R()*W; c.moveTo(x,0); c.bezierCurveTo(x+200*(R()-.5),H*.3,x+300*(R()-.5),H*.7,R()*W,H); c.stroke(); }
+  c.setLineDash([]);
+  // center: caution tape + circle of cones
+  for(let x=0;x<W;x+=20){ c.fillStyle=(x/20)%2?'#1a1a1a':'#ffcc00'; c.beginPath(); c.moveTo(x,MID-7); c.lineTo(x+20,MID-7); c.lineTo(x+14,MID+7); c.lineTo(x-6,MID+7); c.closePath(); c.fill(); }
+  c.strokeStyle='rgba(255,255,255,.25)'; c.lineWidth=4; c.setLineDash([16,14]); c.beginPath(); c.arc(W/2,MID,90,0,7); c.stroke(); c.setLineDash([]);
+  // concrete barriers along the sides
+  for(const sx of [-26,W]){ for(let y=0;y<H;y+=100){ c.fillStyle='#c9c6bf'; c.fillRect(sx,y+2,26,96); c.fillStyle='#a9a59c'; c.fillRect(sx+(sx<0?18:0),y+2,8,96);
+    c.fillStyle='#e85d04'; c.fillRect(sx,y+40,26,8); c.fillStyle='#fff'; c.fillRect(sx,y+48,26,6); } }
+  // ends: barriers + trucks
+  for(const side of [0,1]){
+    const gh=goalHalf(side), wy=side===0?H:0, dir=side===0?1:-1;
+    c.fillStyle='#c9c6bf'; c.fillRect(-26,wy+(dir>0?0:-26),W/2-gh+26,26); c.fillRect(W/2+gh,wy+(dir>0?0:-26),W/2-gh+26,26);
+    c.fillStyle='#e85d04'; for(const x0 of [-26,W/2+gh]) for(let x=x0+10;x<x0+W/2-gh+16;x+=40) c.fillRect(x,wy+(dir>0?6:-20),18,14);
+    truck(c,W/2,wy+dir*92,gh,side,dir);
+  }
+}
+function truck(c,x,y,gh,side,dir){
+  c.save(); c.translate(x,y); if(dir<0) c.rotate(Math.PI);
+  const bw=gh*2+40; // bed
+  c.fillStyle='rgba(0,0,0,.35)'; c.fillRect(-bw/2+6,-58,bw,130);
+  c.fillStyle='#e07a1f'; c.fillRect(-bw/2,-64,bw,108); c.fillStyle='#b85d10'; c.fillRect(-bw/2,-64,bw,10);
+  c.fillStyle='#3a2a1a'; c.fillRect(-bw/2+12,-52,bw-24,86);           // inside of the bed
+  c.fillStyle='rgba(255,255,255,.08)'; for(let i=0;i<4;i++) c.fillRect(-bw/2+12,-40+i*20,bw-24,3);
+  c.fillStyle='#ffcc00'; c.fillRect(-56,44,112,60); c.fillStyle='#7fc8ff'; c.fillRect(-44,50,88,22); // cab
+  c.fillStyle='#222'; for(const wx of [-bw/2-8,bw/2-6]) for(const wy of [-40,20]) c.fillRect(wx,wy,14,34);
+  c.restore();
+}
+function drawRock(c,b){
+  const s=b.live?1:Math.max(0,1-b.out*1.6);
+  if(s<=0) return;
+  c.save(); c.translate(b.x,b.y+(b.live?0:b.out*40*(b.y>MID?1:-1)));
+  c.fillStyle='rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(6,8,b.r*s,b.r*.8*s,0,0,7); c.fill();
+  c.rotate(b.ang); c.scale(s,s);
+  const g=c.createRadialGradient(-10,-12,4,0,0,b.r*1.1); g.addColorStop(0,'#b8b0a2'); g.addColorStop(.6,'#857c6e'); g.addColorStop(1,'#5a5248');
+  c.fillStyle=g; c.beginPath(); b.shape.forEach((k,i)=>{ const a=i/b.shape.length*Math.PI*2; const px=Math.cos(a)*b.r*k, py=Math.sin(a)*b.r*k; i?c.lineTo(px,py):c.moveTo(px,py); }); c.closePath(); c.fill();
+  c.strokeStyle='rgba(40,34,28,.5)'; c.lineWidth=2.5; c.beginPath(); c.moveTo(-10,-6); c.lineTo(2,2); c.lineTo(12,-4); c.moveTo(-4,10); c.lineTo(6,14); c.stroke();
+  c.fillStyle='rgba(255,255,255,.25)'; c.beginPath(); c.ellipse(-9,-11,8,4,-.6,0,7); c.fill();
+  c.restore();
+}
+function drawDozer(c,d){
+  const R=dozerR(d.i); c.save(); c.translate(d.x,d.y); c.rotate(d.a); c.scale(R/46,R/46);
+  c.fillStyle='rgba(0,0,0,.3)'; c.fillRect(-40,-36,90,80);
+  // tracks
+  for(const ty of [-38,22]){ c.fillStyle='#2b2b2b'; c.beginPath(); c.roundRect?c.roundRect(-44,ty,84,16,7):c.rect(-44,ty,84,16); c.fill();
+    c.fillStyle='#555'; const off=(d.tread%12); for(let x=-42+off;x<38;x+=12) c.fillRect(x,ty+1,4,14); }
+  // body + cab
+  c.fillStyle=d.color; c.fillRect(-38,-24,62,48);
+  c.fillStyle=shade(d.color,-.25); c.fillRect(-38,-24,10,48);
+  c.fillStyle=shade(d.color,-.1); c.fillRect(-24,-18,26,36);
+  c.fillStyle='#9fd8ff'; c.fillRect(-2,-14,6,28); c.fillStyle='rgba(255,255,255,.5)'; c.fillRect(-2,-14,6,6);
+  c.fillStyle='#333'; c.beginPath(); c.arc(-30,-12,4.5,0,7); c.fill(); // exhaust
+  // push arms + blade
+  c.strokeStyle='#4a4a4a'; c.lineWidth=5; c.beginPath(); c.moveTo(20,-20); c.lineTo(40,-26); c.moveTo(20,20); c.lineTo(40,26); c.stroke();
+  const bl=c.createLinearGradient(38,0,52,0); bl.addColorStop(0,'#6d6d6d'); bl.addColorStop(.5,'#cfcfcf'); bl.addColorStop(1,'#8a8a8a');
+  c.fillStyle=bl; c.strokeStyle='#2b2b2b'; c.lineWidth=2.5; c.beginPath(); c.moveTo(36,-50); c.quadraticCurveTo(54,0,36,50); c.lineTo(50,50); c.quadraticCurveTo(68,0,50,-50); c.closePath(); c.fill(); c.stroke();
+  c.fillStyle='#ffcc00'; for(const yy of [-44,32]) c.fillRect(48,yy,7,12);
+  c.fillStyle='#ffcc00'; c.fillRect(-36,-4,8,8); // warning light
+  c.restore();
+}
+function shade(hex,amt){ const n=parseInt(hex.slice(1),16); const f=v=>Math.round(amt>0?v+(255-v)*amt:v*(1+amt)); return `rgb(${f(n>>16)},${f((n>>8)&255)},${f(n&255)})`; }
+function draw(){
+  ctx.setTransform(1,0,0,1,0,0); if(bg) ctx.drawImage(bg,0,0);
+  worldT(ctx);
+  // scores, readable from each end
+  ctx.font='900 90px ui-rounded,system-ui,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillStyle='rgba(255,204,0,.35)'; ctx.fillText(score[0],W/2,MID+120);
+  ctx.save(); ctx.translate(W/2,MID-120); ctx.rotate(Math.PI); ctx.fillStyle='rgba(120,170,255,.4)'; ctx.fillText(score[1],0,0); ctx.restore();
+  for(const p of dust){ const k=p.t/p.life; ctx.fillStyle=p.col.replace(/[\d.]+\)$/,(1-k)*0.6+')'); ctx.beginPath(); ctx.arc(p.x,p.y,p.s*(1+k*2),0,7); ctx.fill(); }
+  for(const b of balls) drawRock(ctx,b);
+  for(const d of dozers) drawDozer(ctx,d);
+}
+let banTO=null;
+function showBanner(m,ms=1100){ for(const b of [ban1,ban2]){ b.textContent=m; b.style.opacity=1; } clearTimeout(banTO); banTO=setTimeout(()=>{ban1.style.opacity=0;ban2.style.opacity=0;},ms); }
+
+// ---------- Input ----------
+const touches=new Map();
+function ownerOf(wy){ if(settings.players==='1') return 0; return wy>MID?0:1; }
+cv.addEventListener('pointerdown',e=>{ e.preventDefault(); sfx.unlock(); const [wx,wy]=toWorld(e.clientX,e.clientY); const p=ownerOf(wy);
+  if(!dozers[p]||!dozers[p].human) return; touches.set(e.pointerId,p); try{cv.setPointerCapture(e.pointerId);}catch(_){} dozers[p].target=[wx,wy]; });
+cv.addEventListener('pointermove',e=>{ if(!touches.has(e.pointerId)) return; const [wx,wy]=toWorld(e.clientX,e.clientY); dozers[touches.get(e.pointerId)].target=[wx,wy]; });
+const lift=e=>{ if(!touches.has(e.pointerId)) return; const p=touches.get(e.pointerId); touches.delete(e.pointerId); if(![...touches.values()].includes(p)) dozers[p].target=null; };
+cv.addEventListener('pointerup',lift); cv.addEventListener('pointercancel',lift);
+const keys={}; addEventListener('keydown',e=>{ keys[e.code]=true; if(/Arrow|Key[WASD]|Space/.test(e.code)&&phase!=='menu') e.preventDefault(); });
+addEventListener('keyup',e=>{ keys[e.code]=false; }); addEventListener('blur',()=>{ for(const k in keys) keys[k]=false; });
+function keyDir(i){
+  const sets=[['KeyW','KeyS','KeyA','KeyD'],['ArrowUp','ArrowDown','ArrowLeft','ArrowRight']];
+  const use=settings.players==='1'&&i===0?sets:[sets[i]];
+  let x=0,y=0; for(const [u,dn,l,r] of use){ if(keys[u]) y-=1; if(keys[dn]) y+=1; if(keys[l]) x-=1; if(keys[r]) x+=1; }
+  if(!x&&!y) return null; if(view.rot) [x,y]=[y,-x]; const n=Math.hypot(x,y); return [x/n,y/n];
+}
+
+// ---------- Sound ----------
+const sfx=(()=>{ let ac=null, master=null, muted=false, eng=[]; try{muted=localStorage.getItem('boulder.muted')==='1';}catch(e){}
+  function unlock(){ if(ac){ if(ac.state==='suspended') ac.resume(); return; } try{ ac=new (window.AudioContext||window.webkitAudioContext)(); master=ac.createGain(); master.gain.value=muted?0:.7; master.connect(ac.destination);
+    for(let i=0;i<2;i++){ const o=ac.createOscillator(), lp=ac.createBiquadFilter(), g=ac.createGain(); o.type='sawtooth'; o.frequency.value=40; lp.type='lowpass'; lp.frequency.value=300; g.gain.value=0; o.connect(lp); lp.connect(g); g.connect(master); o.start(); eng.push({o,g}); } }catch(e){} }
+  const tone=(type,f0,f1,dur,vol)=>{ if(!ac) return; const o=ac.createOscillator(), g=ac.createGain(), t=ac.currentTime; o.type=type; o.frequency.setValueAtTime(f0,t); o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur); g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.001,t+dur); o.connect(g); g.connect(master); o.start(t); o.stop(t+dur+.02); };
+  function noise(dur,freq,vol){ if(!ac) return; const b=ac.createBuffer(1,ac.sampleRate*dur,ac.sampleRate), d=b.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2);
+    const s=ac.createBufferSource(), f=ac.createBiquadFilter(), g=ac.createGain(); s.buffer=b; f.type='lowpass'; f.frequency.value=freq; g.gain.value=vol; s.connect(f); f.connect(g); g.connect(master); s.start(); }
+  let lastClack=0;
+  return { unlock,
+    engine(i,sp,on){ if(!ac||!eng[i]) return; const t=ac.currentTime; eng[i].o.frequency.setTargetAtTime(38+sp*0.05,t,.05); eng[i].g.gain.setTargetAtTime(on?0.03+Math.min(1,sp/900)*0.05:0,t,.08); },
+    thunk:v=>{ noise(.18,400,Math.min(.9,.2+v/1500)); tone('sine',120,60,.15,.15); },
+    clack:v=>{ if(!ac||v<150||ac.currentTime-lastClack<.06) return; lastClack=ac.currentTime; noise(.08,1400,Math.min(.4,v/3000)); },
+    alarm(){ for(let k=0;k<3;k++) setTimeout(()=>tone('square',1050,1050,.22,.06),k*380); },
+    beep:(f,d)=>tone('square',f,f,d,.06),
+    toggle(){ muted=!muted; try{localStorage.setItem('boulder.muted',muted?'1':'0');}catch(e){} if(master) master.gain.value=muted?0:.7; return muted; }, get muted(){return muted;} };
+})();
+const thunk=v=>sfx.thunk(v), clack=v=>sfx.clack(v);
+
+// ---------- Menu ----------
+function syncMenu(){
+  const two=settings.players==='2';
+  const opts=two?[['off','Off'],['p1','Yellow'],['p2','Blue']]:[['off','Off'],['p1','Me'],['p2','Computer']];
+  document.getElementById('helperSeg').innerHTML=opts.map(([v,l])=>`<button data-v="${v}">${l}</button>`).join('');
+  document.querySelectorAll('.seg[data-k]').forEach(s=>{ const k=s.dataset.k; s.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===String(settings[k]))); });
+  document.getElementById('aiRow').style.display=two?'none':'';
+}
+document.querySelectorAll('.seg[data-k]').forEach(s=>s.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; settings[s.dataset.k]=b.dataset.v; save(); syncMenu(); setup(); renderBg(); }));
+document.getElementById('tuneRows').innerHTML=TUNE_SPEC.map(r=>`<div class="trow"><div class="tl"><span>${r[1]}</span><span id="tv_${r[0]}"></span></div><input type="range" id="t_${r[0]}" min="${r[2]}" max="${r[3]}" step="${r[4]}" aria-label="${r[1]}"></div>`).join('');
+function syncTune(){ TUNE_SPEC.forEach(r=>{ document.getElementById('t_'+r[0]).value=T[r[0]]; document.getElementById('tv_'+r[0]).textContent=r[5](+T[r[0]]); }); }
+TUNE_SPEC.forEach(r=>document.getElementById('t_'+r[0]).addEventListener('input',e=>{ T[r[0]]=+e.target.value; save(); syncTune(); if(r[0]==='goal') renderBg(); }));
+document.getElementById('tuneReset').onclick=()=>{ T={...TUNE_DEFAULT}; save(); syncTune(); renderBg(); };
+function start(){ sfx.unlock(); setup(); renderBg(); touches.clear(); document.getElementById('menu').classList.add('hidden'); document.getElementById('results').classList.add('hidden'); phase='count'; countT=0; ban1.textContent=''; }
+function openMenu(){ phase='menu'; setup(); syncMenu(); document.getElementById('results').classList.add('hidden'); document.getElementById('menu').classList.remove('hidden'); }
+function showResults(){
+  phase='results'; const solo=settings.players==='1', w=score[0]>score[1]?0:1;
+  document.getElementById('resTitle').textContent= solo?(w===0?'🏆 You win!':'The computer wins this time'):`🏆 ${dozers[w].name} wins!`;
+  document.getElementById('resY').textContent=score[0]; document.getElementById('resB').textContent=score[1];
+  document.getElementById('resSub').textContent=`First to ${settings.target}`+(+settings.balls>1?` · ${settings.balls} boulders`:'');
+  document.getElementById('results').classList.remove('hidden');
+}
+document.getElementById('startBtn').onclick=start; document.getElementById('rematchBtn').onclick=start;
+document.getElementById('setupBtn').onclick=openMenu; document.getElementById('menuBtn').onclick=openMenu;
+const muteBtn=document.getElementById('muteBtn'); const syncMute=()=>muteBtn.textContent=sfx.muted?'🔇':'🔊';
+muteBtn.onclick=()=>{ sfx.unlock(); sfx.toggle(); syncMute(); }; syncMute();
+addEventListener('keydown',e=>{ if(e.code==='Enter' && (phase==='menu'||phase==='results')) start(); });
+
+let last=performance.now();
+function frame(now){ const dt=Math.min(.05,(now-last)/1000); last=now; const n=Math.ceil(dt/.006); for(let i=0;i<n;i++) update(dt/n);
+  for(const d of dozers) sfx.engine(d.i,Math.hypot(d.vx,d.vy),phase==='play'||phase==='count'||phase==='over');
+  draw(); requestAnimationFrame(frame); }
+addEventListener('resize',resize); if(window.visualViewport) visualViewport.addEventListener('resize',resize);
+setup(); syncMenu(); syncTune(); resize(); requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

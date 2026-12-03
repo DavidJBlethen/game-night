@@ -1,0 +1,46 @@
+[
+  {
+    "folder": "slot-racer",
+    "title": "Slot Racer",
+    "blurb": "Four-lane slot cars with a crossover. Push on the straights, lift for the corners — or fly off.",
+    "chips": [
+      "1–2 players",
+      "vs computer",
+      "Touch or keys"
+    ],
+    "color": "#e63946"
+  },
+  {
+    "folder": "froggy-feast",
+    "title": "Froggy Feast",
+    "blurb": "Four hungry frogs, one pond full of fireflies. Tap fast, aim well, and gobble the most bugs.",
+    "chips": [
+      "1–4 players",
+      "vs computer",
+      "Touch or keys"
+    ],
+    "color": "#2f9e44"
+  },
+  {
+    "folder": "boulder-bash",
+    "title": "Boulder Bash",
+    "blurb": "Bulldozer air hockey. Shove the boulder into the other player's dump truck before they get yours.",
+    "chips": [
+      "1–2 players",
+      "vs computer",
+      "Touch or keys"
+    ],
+    "color": "#e6a700"
+  },
+  {
+    "folder": "sound-sliders",
+    "title": "Sound Sliders",
+    "blurb": "Slide the bulldozer slowly to sound out a word, then zoom it to say it fast. 200 picture words.",
+    "chips": [
+      "Learn to read",
+      "1 player",
+      "Touch or mouse"
+    ],
+    "color": "#d94f8a"
+  }
+]

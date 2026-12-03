@@ -1,0 +1,13 @@
+{
+  "name": "game-night",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "serve": "node scripts/serve.mjs",
+    "test": "node tests/smoke.mjs",
+    "deploy": "bash scripts/deploy.sh"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.0"
+  }
+}

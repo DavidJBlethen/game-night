@@ -1,0 +1,4 @@
+node_modules/
+.env
+tests/screens/
+.claude/settings.local.json

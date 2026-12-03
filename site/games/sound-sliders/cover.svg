@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">
+  <rect width="320" height="200" fill="#2c2160"/>
+  <rect x="10" y="10" width="300" height="180" rx="18" fill="#f8c9d9"/>
+  <g font-family="Comic Sans MS,Chalkboard SE,ui-rounded,system-ui,sans-serif" font-size="58" fill="#2a1f5c">
+    <text x="34" y="86">d</text><text x="72" y="86" fill="#2a1f5c">i</text><text x="96" y="86" fill="#cdb1c9">g</text>
+    <text x="186" y="86">dig</text>
+  </g>
+  <g transform="translate(34 104)">
+    <rect x="-6" y="-6" width="120" height="26" rx="13" fill="#fff"/>
+    <rect x="-6" y="-6" width="74" height="26" rx="13" fill="#d5ccf7"/>
+    <circle cx="12" cy="7" r="7" fill="#e5384a"/><rect x="34" y="0" width="22" height="14" rx="7" fill="#6a4be0"/><circle cx="96" cy="7" r="7" fill="#e5384a" opacity=".3"/>
+  </g>
+  <g transform="translate(186 104)">
+    <rect x="-6" y="-6" width="104" height="26" rx="13" fill="#fff"/>
+    <rect x="-6" y="-6" width="104" height="26" rx="13" fill="#f7c0c6"/>
+  </g>
+  <g transform="translate(58 128) scale(1.1)">
+    <rect x="5" y="32" width="42" height="13" rx="6.5" fill="#2b2b38"/><circle cx="12" cy="38.5" r="4" fill="#8a8a99"/><circle cx="26" cy="38.5" r="4" fill="#8a8a99"/><circle cx="40" cy="38.5" r="4" fill="#8a8a99"/><rect x="7" y="19" width="36" height="14" rx="3" fill="#f5b700"/><rect x="11" y="4" width="19" height="17" rx="3" fill="#f5b700"/><rect x="14" y="7" width="13" height="9" rx="2" fill="#bfe6ff"/><rect x="34" y="8" width="3.5" height="12" fill="#555"/><path d="M42 25 L52 28" stroke="#c98f00" stroke-width="4" stroke-linecap="round"/><path d="M50 12 Q58 27 51 45 L59 45 Q64 27 56 10 Z" fill="#9aa0a6"/>
+  </g>
+  <g transform="translate(236 128) scale(1.1)">
+    <rect x="5" y="32" width="42" height="13" rx="6.5" fill="#2b2b38"/><circle cx="12" cy="38.5" r="4" fill="#8a8a99"/><circle cx="26" cy="38.5" r="4" fill="#8a8a99"/><circle cx="40" cy="38.5" r="4" fill="#8a8a99"/><rect x="7" y="19" width="36" height="14" rx="3" fill="#f5b700"/><rect x="11" y="4" width="19" height="17" rx="3" fill="#f5b700"/><rect x="14" y="7" width="13" height="9" rx="2" fill="#bfe6ff"/><rect x="34" y="8" width="3.5" height="12" fill="#555"/><path d="M42 25 L52 28" stroke="#c98f00" stroke-width="4" stroke-linecap="round"/><path d="M50 12 Q58 27 51 45 L59 45 Q64 27 56 10 Z" fill="#9aa0a6"/>
+  </g>
+  <path d="M14 168 Q40 150 60 160 Q80 148 96 166 L96 186 L14 186Z" fill="#9a6b3f" opacity=".5"/>
+</svg>

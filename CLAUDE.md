@@ -1,0 +1,70 @@
+# Game Night
+
+A home-screen web app (PWA) of games a dad plays with his young son on one phone, tablet or computer. Everything works offline after install. The son loves construction vehicles.
+
+## Layout
+
+```
+site/                       ← the only folder that gets uploaded to the web host
+  index.html                home screen; reads games.json and renders a card per game
+  games.json                the catalog (see schema below)
+  manifest.webmanifest      PWA name/icons/colors
+  sw.js                     service worker: network-first, caches everything. Do not edit unless asked.
+  icons/                    app icons (192, 512, maskable 512, apple-touch 180)
+  games/<folder>/index.html one self-contained game
+  games/<folder>/cover.svg  320×200 card picture
+tests/smoke.mjs             Playwright smoke test of every game in games.json
+scripts/serve.mjs           tiny static server for local testing (no deps)
+scripts/deploy.sh           uploads site/ to the host with lftp (settings in .env)
+```
+
+## How updates reach devices
+
+`sw.js` asks the server for the newest copy of every file and caches it, so installed copies update on their own whenever they're opened online. **No version bumps, no asset lists.** The home screen also pre-caches every game listed in games.json. The user does not want to re-upload zips: deploy only the files that changed.
+
+## Rules for every game
+
+- One self-contained `index.html`: inline CSS and JS, no CDN, no fonts or images from the network (offline must work). System fonts only (`ui-rounded, system-ui, …`).
+- Head must include the PWA block (copy from an existing game): theme-color, apple-mobile-web-app-* metas, `<link rel="manifest" href="../../manifest.webmanifest">`, apple-touch-icon.
+- Menu card starts with `<a class="back" href="../../">← All games</a>`; the results card has Play again / Change setup / All games.
+- Wrap the script in `{ … }` with `'use strict'`. `localStorage` keys are namespaced (`slotracer.*`, `froggy.*`, `boulder.*`) and every access is in try/catch.
+- Touch first, phones first. Two players share one phone **face to face**: each player's controls sit on their own end of the screen and every label, banner and score that player needs is rotated to face them (180° top, ±90° for left/right ends in landscape). Use `env(safe-area-inset-*)` padding.
+- Keyboard and mouse also work (one key set per player, shown in the menu help).
+- Sound via WebAudio, created on the first tap (`unlock()`), with a mute button that's remembered.
+- **Kid options are a requirement**, not a nice-to-have: a gentle computer level as default and a per-player helper (e.g. "Who can fly off", "Aim help", "Helper: bigger dozer, smaller truck") so the son can play against his dad.
+- **Tuning**: the user wants an option for essentially every gameplay constant. Keep constants in a `TUNE_DEFAULT` object, expose them with sliders in a `<details>` "Tuning" section (`TUNE_SPEC` rows: key, label, min, max, step, formatter), persist them, and offer "Reset". Presets are welcome.
+- Original themes and art only (all drawn in canvas/SVG). No trademarked names, characters or look-alikes of real products (e.g. Froggy Feast is "inspired by" a famous marble game but has its own frogs and fireflies).
+
+## games.json schema
+
+```json
+{ "folder": "boulder-bash", "title": "Boulder Bash", "blurb": "One line.", "chips": ["1–2 players", "vs computer"], "color": "#e6a700" }
+```
+
+## The games so far
+
+**Slot Racer** (`games/slot-racer`): 4-lane slot cars on a Catmull-Rom track with a crossover (lanes 1↔4, 2↔3 swap each lap, so every lane is equal over 2 laps; laps are 4/6/10). Throttle pads are analog (slide toward the track). Cars deslot when lateral accel `v²·k > grip` for longer than the slip time. Crossover crashes, same-slot rear bumps, "Keep racing" vs "Track call" (delayed power cut + restart penalty for the cause, so crashing isn't an exploit). AI looks ahead for braking, makes occasional mistakes, gives way at the crossover. "Who can fly off" (Everyone / Not P1 / Not P2 / Nobody) and tuning presets Classic/Magnets/Loose/Arcade; lap records are per preset and paused when anyone can't fly off. Phone 2-player: pads at opposite ends (top/bottom upright, left/right sideways).
+
+**Froggy Feast** (`games/froggy-feast`): 4 frog seats around a pond (bottom/top/left/right = P1–P4), computer frogs fill empty seats. Tap position on your pad sets the tongue angle (±55°). Fireflies (1 pt) and golden beetles (3 pts) leave a jar; most points when all are eaten wins. Aim help per player; computer levels Sleepy/Hungry/Starving.
+
+**Boulder Bash** (`games/boulder-bash`): bulldozer air hockey on a 600×1000 world (Yellow bottom, Blue top; rotated 90° on landscape screens). Drag on your half to drive; boulder(s) bounce off barriers; score by pushing into the other dump truck. 1–3 boulders, first to 3/5/7/10, Helper (bigger dozer + narrower truck to guard), computer Rookie/Foreman/Boss. Backup-alarm beeps on a goal.
+
+## Testing
+
+```
+npm install            # once: installs Playwright
+npx playwright install chromium
+npm test               # serves site/ and smoke-tests every game in games.json
+```
+
+If Playwright can't download its browser, point it at an installed Chrome/Chromium with `CHROME_PATH=/path/to/chrome npm test`.
+
+Every game's start button must have `id="startBtn"`. The smoke test opens the home screen and each game at phone (portrait + landscape) and desktop sizes, starts a round, fails on any page error, checks offline loading, and saves screenshots to `tests/screens/` — look at them after visual changes. For gameplay changes, also simulate a few rounds (expose a temporary debug hook, remove it before deploying).
+
+## Deploying
+
+`npm run deploy` (or `scripts/deploy.sh [files…]`) uploads `site/` with lftp using `.env` (copy `.env.example`; never commit `.env`). With file arguments it uploads only those paths, e.g. `scripts/deploy.sh games/froggy-feast/index.html`. Always tell the user exactly which files changed.
+
+## Adding a game
+
+Use `/new-game <idea>` (see `.claude/commands/new-game.md`).

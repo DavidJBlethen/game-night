@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sound Sliders</title>
+<meta name="theme-color" content="#2c2160">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+<style>
+/* VOICE: warm, playful, calm enough for a kid learning to blend sounds
+   IDEA: a reading tablet board — sound it out slow on the left, say it fast on the right
+   PICTURE: the two big words with their sliders, driven by a little bulldozer
+   COLOUR and TYPE: pink board, deep indigo ink, purple bars for sounds you can hold, red dots for quick sounds; system fonts with a single-story a where available (Andika if installed, Comic Sans, Chalkboard) — no web fonts, so it works offline
+   LAYOUT: board fills the screen, word list tucked in a drawer below */
+:root{--font:Andika,"Comic Sans MS","Chalkboard SE",ui-rounded,system-ui,sans-serif;color-scheme:light dark;--bg:light-dark(#f3e6ef,#1b1530);--board:#f8c9d9;--frame:light-dark(#2c2160,#0f0b22);--ink:#2a1f5c;--dim:#cdb1c9;--blue:#4b5ce4;--red:#e8404f;--card:light-dark(#fff,#272043);--txt:light-dark(#2a1f5c,#eee8ff);--mut:light-dark(#6d6390,#a99fd0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 var(--font);overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:max(12px,2vw,env(safe-area-inset-top)) max(12px,2vw,env(safe-area-inset-right)) max(12px,2vw,env(safe-area-inset-bottom)) max(12px,2vw,env(safe-area-inset-left))}
+.menu{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px;background:#2c2160cc;backdrop-filter:blur(3px)}
+.menu[hidden]{display:none}
+.menu .card{background:var(--card);color:var(--txt);border-radius:22px;padding:20px 22px;width:min(440px,100%);box-shadow:0 20px 60px #0006}
+.menu h1{margin:0 0 6px;font-size:30px}
+.menu p{margin:0 0 14px;color:var(--mut)}
+.menu .btn{width:100%;min-height:54px;font-size:20px}
+.back{display:inline-block;color:var(--mut);text-decoration:none;font-size:14px;margin-bottom:10px;padding:6px 0}
+.board{position:relative;background:var(--board);border:clamp(8px,1.6vw,18px) solid var(--frame);border-radius:28px;color:var(--ink);padding:16px clamp(12px,3vw,32px) 18px;min-height:min(78vh,640px);display:flex;flex-direction:column;overflow:hidden}
+.board[data-skin=dino]{--board:#cdeac0;--dim:#a9c79d;--ink:#1f3a1c}
+.board[data-skin=dino] .lab{filter:brightness(.85)}
+.board[data-skin=space]{--board:#1c1f4a;--ink:#fff;--dim:#4c5388;background:radial-gradient(circle at 12% 20%,#fff8 0 1.5px,transparent 2px),radial-gradient(circle at 78% 14%,#fff9 0 1.2px,transparent 2px),radial-gradient(circle at 64% 82%,#fff7 0 1.5px,transparent 2px),radial-gradient(circle at 30% 70%,#fff6 0 1px,transparent 2px),radial-gradient(circle at 90% 60%,#fff8 0 1.3px,transparent 2px),radial-gradient(circle at 46% 34%,#fff5 0 1px,transparent 2px),#1c1f4a}
+.board[data-skin=space] #slowCol{--fill:#a08cff}.board[data-skin=space] #fastCol{--fill:#ff6474}
+.board[data-skin=space] .count{color:#b9bde6}
+.board .prompt,.board .ic{color:#2a1f5c}
+.board[data-skin=classic] .thumb{width:68px;margin-left:-34px;top:36px}
+.board[data-skin=shark]{--board:#bfe3f2;--dim:#98c0d3;--ink:#14324a}
+.board[data-skin=car]{--board:#fde9a8;--dim:#dcc278;--ink:#3a2a12}
+.trailfx{position:absolute;left:0;width:0;pointer-events:none;background-repeat:repeat-x;background-position:left bottom;overflow:hidden;display:none}
+.board.fx .trailfx{display:block}
+.board[data-skin=classic] .trailfx{display:none}
+.fade{-webkit-mask-image:linear-gradient(to right,transparent,#000 70%);mask-image:linear-gradient(to right,transparent,#000 70%)}
+.board[data-skin=dozer] .trailfx{top:74px;height:18px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='18' viewBox='0 0 36 18'%3E%3Cpath d='M0 18 Q8 7 18 12 Q28 5 36 18Z' fill='%239a6b3f'/%3E%3Ccircle cx='8' cy='15' r='2' fill='%236b4a2c'/%3E%3Ccircle cx='25' cy='12' r='2.6' fill='%23b88a5a'/%3E%3Crect x='15' y='13' width='3.5' height='3.5' fill='%237a5230' transform='rotate%2820 16 15%29'/%3E%3Ccircle cx='31' cy='16' r='1.5' fill='%236b4a2c'/%3E%3C/svg%3E")}
+.board[data-skin=dino] .trailfx{top:60px;height:30px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='30' viewBox='0 0 48 30'%3E%3Cg fill='%232f6b35' opacity='.5'%3E%3Ccircle cx='8' cy='22' r='4'/%3E%3Cellipse cx='15' cy='17.5' rx='3.2' ry='1.7' transform='rotate%28-30 15 17.5%29'/%3E%3Cellipse cx='16.5' cy='22' rx='3.4' ry='1.7'/%3E%3Cellipse cx='15' cy='26.5' rx='3.2' ry='1.7' transform='rotate%2830 15 26.5%29'/%3E%3Ccircle cx='32' cy='9' r='4'/%3E%3Cellipse cx='39' cy='4.5' rx='3.2' ry='1.7' transform='rotate%28-30 39 4.5%29'/%3E%3Cellipse cx='40.5' cy='9' rx='3.4' ry='1.7'/%3E%3Cellipse cx='39' cy='13.5' rx='3.2' ry='1.7' transform='rotate%2830 39 13.5%29'/%3E%3C/g%3E%3C/svg%3E")}
+.board[data-skin=space] .trailfx{top:46px;height:32px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='32' viewBox='0 0 34 32'%3E%3Cg fill='%23dfe2f5' opacity='.6'%3E%3Ccircle cx='8' cy='12' r='7'/%3E%3Ccircle cx='20' cy='20' r='8'/%3E%3Ccircle cx='27' cy='9' r='5'/%3E%3C/g%3E%3C/svg%3E"),linear-gradient(to right,transparent 50%,#ffb30099 82%,#ff6a00);background-size:34px 32px,100% 9px;background-position:left center,right center;background-repeat:repeat-x,no-repeat;-webkit-mask-image:linear-gradient(to right,transparent,#000 60%);mask-image:linear-gradient(to right,transparent,#000 60%)}
+.board[data-skin=train] .trailfx{top:48px;height:44px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='14' viewBox='0 0 20 14'%3E%3Crect x='6' y='1' width='7' height='13' rx='1' fill='%238a5a3b'/%3E%3Cpath d='M0 4h20M0 11h20' stroke='%235b5b6a' stroke-width='2.2'/%3E%3C/svg%3E");background-size:20px 14px}
+.board[data-skin=shark] .trailfx{top:44px;height:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='34' viewBox='0 0 60 34'%3E%3Cpath d='M12 9 q8-7 16 0 q-8 7-16 0z' fill='%23f5a623'/%3E%3Cpath d='M13 9 l-6-5 v10z' fill='%23f5a623'/%3E%3Ccircle cx='24' cy='8' r='1.1' fill='%23222'/%3E%3Cpath d='M38 25 q6-5 12 0 q-6 5-12 0z' fill='%23ff7f9e'/%3E%3Cpath d='M39 25 l-5-4 v8z' fill='%23ff7f9e'/%3E%3Ccircle cx='47' cy='24.3' r='.9' fill='%23222'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='1.2' opacity='.8'%3E%3Ccircle cx='34' cy='7' r='2.2'/%3E%3Ccircle cx='40' cy='3' r='1.4'/%3E%3Ccircle cx='6' cy='27' r='1.8'/%3E%3C/g%3E%3C/svg%3E");background-position:left center;-webkit-mask-image:linear-gradient(to right,transparent,#000 50%);mask-image:linear-gradient(to right,transparent,#000 50%)}
+.board[data-skin=car] .trailfx{top:52px;height:26px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='24' viewBox='0 0 26 24'%3E%3Cg fill='%238f949c' opacity='.45'%3E%3Ccircle cx='6' cy='14' r='5'/%3E%3Ccircle cx='15' cy='9' r='6'/%3E%3Ccircle cx='22' cy='16' r='4.5'/%3E%3C/g%3E%3C/svg%3E");background-position:left center;-webkit-mask-image:linear-gradient(to right,transparent,#000 75%);mask-image:linear-gradient(to right,transparent,#000 75%)}
+.cars{display:none;position:absolute;right:36px;bottom:3px;width:132px;height:40px}
+.board[data-skin=train] .cars{display:block}
+.cars svg{display:block;width:100%;height:100%}
+.quiz{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,3vh,24px);padding:16px;background:var(--board)}
+.board[data-skin=space] .quiz{background:#1c1f4a}
+.quiz[hidden]{display:none}
+.qw{font:400 clamp(40px,9vw,84px)/1.2 var(--font);color:var(--ink)}
+.qq{background:#fff;color:#2a1f5c;padding:6px 16px;border-radius:6px;font-size:17px}
+.opts{display:flex;gap:clamp(10px,3vw,28px);flex-wrap:wrap;justify-content:center}
+.opt{width:clamp(92px,22vw,170px);aspect-ratio:1;border-radius:24px;border:0;background:#fff;box-shadow:0 5px 0 #0002;font-size:clamp(52px,12vw,104px);line-height:1;display:grid;place-items:center;cursor:pointer;transition:transform .15s,opacity .2s;padding:0}
+.opt img{width:86%;height:86%;object-fit:cover;border-radius:16px}
+.opt.no{opacity:.3;animation:shake .35s}
+.opt.yes{transform:scale(1.08);box-shadow:0 0 0 6px #3bb36b,0 5px 0 #0002}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.qx{position:absolute;top:14px;right:14px}
+.packs{display:grid;gap:8px}
+.pack{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:2px solid var(--mut);border-radius:14px;padding:6px 8px 6px 14px}
+.pack div{flex:1 1 200px}
+.pack b{display:block}
+.pack small{color:var(--mut);font-size:14px}
+.pack .btn{min-height:40px;padding:0 14px}
+.chip .pic{padding:0 6px 0 0;display:grid;place-items:center}
+.chip .pic img{width:28px;height:28px;border-radius:8px;object-fit:cover}
+.chip .em{font-size:18px;padding-inline-end:2px}
+.skins{display:flex;flex-wrap:wrap;gap:8px}
+.skin{display:flex;align-items:center;gap:8px;min-height:48px;padding:4px 14px 4px 6px;border-radius:14px;border:2px solid var(--mut);background:transparent;color:var(--txt);font:16px var(--font);cursor:pointer}
+.skin svg{width:40px;height:30px}
+.skin[aria-pressed=true]{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,transparent);font-weight:700}
+.bar{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.prompt{background:#fff;padding:6px 16px;border-radius:6px;box-shadow:0 2px 0 #0001;font-size:17px;text-align:center}
+.ic{width:44px;height:44px;border-radius:12px;border:0;background:#ffffffb0;color:var(--ink);font:700 20px/1 var(--font);cursor:pointer;display:grid;place-items:center;flex:none}
+.ic:focus-visible,.slider:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.stage{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 56px;align-items:center;gap:8px}
+.col{display:flex;justify-content:center;padding:10px 0}
+.pair{display:flex;flex-direction:column;align-items:flex-start}
+.word{display:flex;font-weight:400;line-height:1.3;white-space:nowrap;user-select:none;padding-bottom:.08em}
+.u{color:var(--dim);margin:0 .03em;transition:color .08s}
+.u.on{color:var(--ink)}
+.slider{position:relative;height:104px;touch-action:none;cursor:grab;border-radius:12px}
+.slider.grab{cursor:grabbing}
+.segs{position:absolute;inset:12px 0 auto 0;height:14px}
+.pill{position:absolute;top:-6px;height:26px;border-radius:13px;background:#fff;box-shadow:0 2px 0 #0001;overflow:hidden}
+.trail{display:block;height:100%;width:0;background:color-mix(in srgb,var(--fill) 30%,#fff);border-radius:13px}
+.done .trail{background:color-mix(in srgb,var(--fill) 45%,#fff)}
+.mk{position:absolute;top:0;height:14px;border-radius:7px;background:var(--fill);opacity:.3;transition:opacity .1s}
+.mk.stop{width:14px;background:var(--stop)}
+.mk.on{opacity:1}
+.board{--stop:#e5384a}.board[data-skin=space]{--stop:#ff6474}
+#slowCol{--fill:#6a4be0}#fastCol{--fill:#e5384a}
+#slowCol .lab,#fastCol .lab{color:var(--fill);font-weight:700}
+.thumb{position:absolute;left:0;top:32px;width:84px;margin-left:-42px;will-change:transform;filter:drop-shadow(0 3px 0 #0002)}
+.thumb svg{display:block;width:100%}
+.lab{font-size:14px;color:#7b5d86;margin-top:2px}
+.arrows{display:flex;flex-direction:column;gap:10px;align-items:center}
+.arrows .ic{background:#fff;box-shadow:0 2px 0 #0002}
+.count{font-size:13px;color:#7b5d86}
+.yay{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;opacity:0}
+.yay span{font:700 clamp(40px,8vw,80px)/1 var(--font);color:var(--blue);background:#fff;padding:.2em .6em;border-radius:40px;box-shadow:0 6px 0 #0002}
+.yay.go{animation:pop 1.5s ease-out}
+@keyframes pop{0%{opacity:0;transform:scale(.6)}15%{opacity:1;transform:scale(1.05)}25%{transform:scale(1)}80%{opacity:1}100%{opacity:0}}
+.drawer{margin-top:16px;background:var(--card);border-radius:20px;padding:16px 18px}
+.drawer h2{font-size:20px;margin:0 0 8px}
+form{display:flex;gap:8px;flex-wrap:wrap}
+input[type=text]{flex:1 1 220px;font:16px var(--font);padding:10px 12px;border-radius:12px;border:2px solid var(--mut);background:transparent;color:var(--txt);min-height:44px}
+.btn{min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--blue);color:#fff;font:700 16px var(--font);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--txt);border:2px solid var(--mut)}
+.hint{color:var(--mut);font-size:14px;margin:8px 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;align-items:center;border-radius:22px;border:2px solid var(--mut);overflow:hidden}
+.chip.cur{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,transparent)}
+.chip button{border:0;background:none;color:var(--txt);font:16px var(--font);min-height:40px;padding:0 12px;cursor:pointer}
+.chip .x{padding:0 12px 0 4px;color:var(--mut);font-size:18px}
+.row{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:14px}
+label.tg{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+label.tg input{width:22px;height:22px;accent-color:var(--blue)}
+@media(max-width:700px){
+ .stage{grid-template-columns:minmax(0,1fr);gap:0}
+ .arrows{flex-direction:row;justify-content:center}
+ .board{min-height:auto}
+ .prompt{font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){.yay.go{animation-duration:.01s}.u{transition:none}}
+</style>
+</head>
+<body>
+<div class="menu" id="menu">
+  <div class="card">
+    <a class="back" href="../../">← All games</a>
+    <h1>Sound Sliders</h1>
+    <p>Drag the left slider slowly to sound out each letter, then zoom the right slider to say the word fast. Pick words, packs and slider styles below the board.</p>
+    <button class="btn" id="startBtn" type="button">Let's read!</button>
+  </div>
+</div>
+<div class="wrap">
+  <main class="board" id="board">
+    <div class="bar">
+      <button class="ic" id="again" aria-label="Start this word again" title="Again">↺</button>
+      <div class="prompt" id="prompt">Sound out this word, then say it fast.</div>
+      <button class="ic" id="toList" aria-label="Edit word list" title="Words">✎</button>
+    </div>
+    <div class="stage" id="stage">
+      <div class="col" id="slowCol">
+        <div class="pair">
+          <div class="word" aria-hidden="true"></div>
+          <div class="slider" tabindex="0" role="slider" aria-label="Slow slider"><div class="trailfx"><div class="cars"><svg viewBox="0 0 132 40" aria-hidden="true"><path d="M58 26h12M124 26h8" stroke="#2a1f5c" stroke-width="3"/><rect x="2" y="8" width="56" height="22" rx="3" fill="#f5b700"/><rect x="2" y="5" width="56" height="5" rx="2" fill="#c98f00"/><rect x="70" y="10" width="54" height="20" rx="3" fill="#4cc26a"/><path d="M74 14h46" stroke="#3a9f50" stroke-width="3"/><g fill="#2b2b38"><circle cx="14" cy="33" r="5"/><circle cx="46" cy="33" r="5"/><circle cx="82" cy="33" r="5"/><circle cx="112" cy="33" r="5"/></g></svg></div></div><div class="segs"></div><div class="thumb"></div></div>
+          <div class="lab">slowly</div>
+        </div>
+      </div>
+      <div class="col" id="fastCol">
+        <div class="pair">
+          <div class="word" aria-hidden="true"></div>
+          <div class="slider" tabindex="0" role="slider" aria-label="Fast slider"><div class="trailfx"><div class="cars"><svg viewBox="0 0 132 40" aria-hidden="true"><path d="M58 26h12M124 26h8" stroke="#2a1f5c" stroke-width="3"/><rect x="2" y="8" width="56" height="22" rx="3" fill="#f5b700"/><rect x="2" y="5" width="56" height="5" rx="2" fill="#c98f00"/><rect x="70" y="10" width="54" height="20" rx="3" fill="#4cc26a"/><path d="M74 14h46" stroke="#3a9f50" stroke-width="3"/><g fill="#2b2b38"><circle cx="14" cy="33" r="5"/><circle cx="46" cy="33" r="5"/><circle cx="82" cy="33" r="5"/><circle cx="112" cy="33" r="5"/></g></svg></div></div><div class="segs"></div><div class="thumb"></div></div>
+          <div class="lab">fast</div>
+        </div>
+      </div>
+      <div class="arrows">
+        <button class="ic" id="prev" aria-label="Previous word">▲</button>
+        <span class="count" id="count"></span>
+        <button class="ic" id="next" aria-label="Next word">▼</button>
+      </div>
+    </div>
+    <div class="yay" id="yay"><span>Nice!</span></div>
+    <div class="quiz" id="quiz" hidden>
+      <button class="ic qx" id="qx" aria-label="Skip the picture check">✕</button>
+      <div class="qw" id="qw"></div>
+      <div class="qq">Which one is it?</div>
+      <div class="opts" id="opts"></div>
+    </div>
+  </main>
+
+  <section class="drawer" id="list">
+    <a class="back" href="../../">← All games</a>
+    <h2>Your words</h2>
+    <form id="add">
+      <input type="text" id="inp" placeholder="Type words, e.g. dig, mud, truck" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="New words">
+      <button class="btn" type="submit">Add</button>
+    </form>
+    <p class="hint">Separate words with commas or spaces. To choose the sounds yourself, put dashes between them: <b>sh-ee-p</b>, <b>c-a-ke</b>. Words without a built-in picture get a camera button, so you can add your own photo for the picture check.</p>
+    <div class="chips" id="chips"></div>
+    <h2 style="margin-top:18px">Word packs</h2>
+    <p class="hint" style="margin-top:0">200 picture words, easiest first. <b>Play</b> swaps your list for the pack; <b>Add</b> tacks it on.</p>
+    <div class="packs" id="packs"></div>
+    <label class="tg"><input type="checkbox" id="quizOn"> Picture check after each word ("Which one is it?")</label>
+    <input type="file" id="file" accept="image/*" hidden>
+    <h2 style="margin-top:18px">Slider style</h2>
+    <div class="skins" id="skins"></div>
+    <label class="tg"><input type="checkbox" id="fxOn"> Leave a trail behind the slider (dirt, footprints, smoke…)</label>
+    <div class="row">
+      <label class="tg"><input type="checkbox" id="group"> Keep sound teams together (sh, ch, ee, ll…)</label>
+      <button class="btn ghost" id="shuffle" type="button">Shuffle</button>
+      <button class="btn ghost" id="reset" type="button">Restore starter words</button>
+    </div>
+  </section>
+</div>
+
+<template id="classic"><svg viewBox="0 0 42 34" aria-hidden="true"><rect x="2" y="2" width="38" height="30" rx="10" fill="#fff" stroke="#2a1f5c" stroke-width="2.5"/><path d="M16 11v12M21 11v12M26 11v12" stroke="#b7aee0" stroke-width="2.5" stroke-linecap="round"/></svg></template>
+<template id="dino"><svg viewBox="0 0 64 46" aria-hidden="true"><path d="M2 31 Q14 28 19 21 L25 32 Z" fill="#3a9f50"/><path d="M19 20l3-6 3 6zM25 18l3-6 3 6zM31 18l3-6 3 6z" fill="#f5a623"/><rect x="22" y="33" width="6" height="11" rx="2.5" fill="#3a9f50"/><rect x="34" y="33" width="6" height="11" rx="2.5" fill="#3a9f50"/><ellipse cx="31" cy="28" rx="14" ry="10" fill="#4cc26a"/><ellipse cx="32" cy="32" rx="9" ry="4.5" fill="#9be3a9"/><path d="M38 25 Q41 9 51 8 Q61 7 61 14 Q61 19 52 19 Q47 19 45 29 Z" fill="#4cc26a"/><circle cx="54" cy="12.5" r="2" fill="#1d2b1f"/><path d="M55 17 q3 0 5-1.5" stroke="#1d2b1f" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg></template>
+<template id="space"><svg viewBox="0 0 64 46" aria-hidden="true"><path d="M11 20 Q-1 23 11 26 Q5 23 11 20Z" fill="#ffb300"/><path d="M8 21.5 Q2 23 8 24.5Z" fill="#ff6a00"/><path d="M15 17 L5 8 L22 17Z M15 29 L5 38 L22 29Z" fill="#e5384a"/><path d="M11 21 Q30 9 54 23 Q30 37 11 25 Z" fill="#eef1f8"/><path d="M45 16.5 Q54 19.5 57 23 Q54 26.5 45 29.5 Q48 23 45 16.5Z" fill="#e5384a"/><circle cx="32" cy="23" r="4.5" fill="#5ec8ff" stroke="#2a3a7a" stroke-width="2"/></svg></template>
+<template id="train"><svg viewBox="0 0 64 46" aria-hidden="true"><circle cx="50" cy="4" r="3.5" fill="#fff" opacity=".85"/><circle cx="56" cy="2.5" r="2.5" fill="#fff" opacity=".7"/><rect x="44" y="8" width="6" height="12" fill="#2a1f5c"/><rect x="26" y="17" width="28" height="15" rx="4" fill="#4b5ce4"/><rect x="6" y="10" width="21" height="22" rx="3" fill="#e5384a"/><rect x="4" y="7" width="25" height="5" rx="2" fill="#2a1f5c"/><rect x="10" y="14" width="12" height="8" rx="2" fill="#bfe6ff"/><path d="M54 25 L63 36 L54 36Z" fill="#2a1f5c"/><g fill="#2b2b38"><circle cx="14" cy="36" r="7"/><circle cx="31" cy="38" r="5"/><circle cx="45" cy="38" r="5"/></g><g fill="#c0c0cc"><circle cx="14" cy="36" r="2.5"/><circle cx="31" cy="38" r="2"/><circle cx="45" cy="38" r="2"/></g></svg></template>
+<template id="shark"><svg viewBox="0 0 64 46" aria-hidden="true"><path d="M9 25 L0 12 L4 25 L0 38Z" fill="#5f7f99"/><path d="M27 16 L36 3 L41 17Z" fill="#5f7f99"/><path d="M6 24 Q24 10 46 15 Q58 18 63 25 Q56 31 44 32 Q24 35 6 26 Z" fill="#7f9bb3"/><path d="M18 28 Q40 34 60 27 Q48 33 30 32Z" fill="#eef4f8"/><path d="M34 29 L29 40 L43 31Z" fill="#5f7f99"/><circle cx="52" cy="21" r="2" fill="#1a1a24"/><path d="M50 27 q5 2 10-1" stroke="#1a1a24" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg></template>
+<template id="car"><svg viewBox="0 0 64 46" aria-hidden="true"><path d="M1 17 L11 17 L11 23 L6 23Z" fill="#2a1f5c"/><path d="M4 31 L7 22 L24 20 L32 12 L44 12 L50 20 L61 23 L63 31 Z" fill="#e5384a"/><path d="M33 14.5 L43 14.5 L47 20 L30 20Z" fill="#bfe6ff"/><rect x="8" y="25" width="54" height="2.5" fill="#fff"/><circle cx="22" cy="24" r="5" fill="#fff"/><text x="22" y="27" font-size="8" font-weight="700" text-anchor="middle" fill="#2a1f5c" font-family="sans-serif">1</text><g fill="#2b2b38"><circle cx="15" cy="33" r="7"/><circle cx="50" cy="33" r="7"/></g><g fill="#c0c0cc"><circle cx="15" cy="33" r="2.8"/><circle cx="50" cy="33" r="2.8"/></g></svg></template>
+<template id="dozer"><svg viewBox="0 0 64 46" aria-hidden="true"><rect x="5" y="32" width="42" height="13" rx="6.5" fill="#2b2b38"/><circle cx="12" cy="38.5" r="4" fill="#8a8a99"/><circle cx="26" cy="38.5" r="4" fill="#8a8a99"/><circle cx="40" cy="38.5" r="4" fill="#8a8a99"/><rect x="7" y="19" width="36" height="14" rx="3" fill="#f5b700"/><rect x="11" y="4" width="19" height="17" rx="3" fill="#f5b700"/><rect x="14" y="7" width="13" height="9" rx="2" fill="#bfe6ff"/><rect x="34" y="8" width="3.5" height="12" fill="#555"/><path d="M42 25 L52 28" stroke="#c98f00" stroke-width="4" stroke-linecap="round"/><path d="M50 12 Q58 27 51 45 L59 45 Q64 27 56 10 Z" fill="#9aa0a6"/></svg></template>
+
+<script>
+{
+'use strict';
+const KEY='soundsliders.state';
+const DEF=['a','m','sun','fit','dig','mud','ship','hello','truck','dump'];
+let st={words:DEF.slice(),i:0,group:true,skin:'classic',fx:true,quiz:true,pics:{}};
+const BANK=[["cat", "🐱", "Short a"], ["bat", "🦇", "Short a"], ["hat", "🎩", "Short a"], ["rat", "🐀", "Short a"], ["cap", "🧢", "Short a"], ["map", "🗺️", "Short a"], ["van", "🚐", "Short a"], ["pan", "🍳", "Short a"], ["can", "🥫", "Short a"], ["man", "👨", "Short a"], ["bag", "👜", "Short a"], ["ram", "🐏", "Short a"], ["cab", "🚕", "Short a"], ["nap", "😴", "Short a"], ["gas", "⛽", "Short a"], ["ant", "🐜", "Short a"], ["tag", "🏷️", "Short a"], ["tap", "🚰", "Short a"], ["mad", "😠", "Short a"], ["dad", "🧔", "Short a"], ["yam", "🍠", "Short a"], ["lamp", "💡", "Short a"], ["hand", "✋", "Short a"], ["flag", "🚩", "Short a"], ["crab", "🦀", "Short a"], ["clap", "👏", "Short a"], ["mask", "🎭", "Short a"], ["cash", "💵", "Short a"], ["bath", "🛁", "Short a"], ["bed", "🛏️", "Short e"], ["red", "🟥", "Short e"], ["hen", "🐔", "Short e"], ["pen", "🖊️", "Short e"], ["ten", "🔟", "Short e"], ["net", "🥅", "Short e"], ["jet", "✈️", "Short e"], ["web", "🕸️", "Short e"], ["egg", "🥚", "Short e"], ["leg", "🦵", "Short e"], ["wet", "💦", "Short e"], ["elf", "🧝", "Short e"], ["gem", "💎", "Short e"], ["sled", "🛷", "Short e"], ["nest", "🪺", "Short e"], ["tent", "⛺", "Short e"], ["vest", "🦺", "Short e"], ["bell", "🔔", "Short e"], ["pig", "🐷", "Short i"], ["pin", "📌", "Short i"], ["lip", "👄", "Short i"], ["six", "6️⃣", "Short i"], ["kid", "🧒", "Short i"], ["dig", "⛏️", "Short i"], ["win", "🏆", "Short i"], ["bin", "🗑️", "Short i"], ["milk", "🥛", "Short i"], ["gift", "🎁", "Short i"], ["hill", "⛰️", "Short i"], ["kiss", "💋", "Short i"], ["swim", "🏊", "Short i"], ["clip", "📎", "Short i"], ["drip", "💧", "Short i"], ["film", "🎞️", "Short i"], ["list", "📝", "Short i"], ["fish", "🐟", "Short i"], ["dish", "🍽️", "Short i"], ["ship", "🚢", "Short i"], ["wish", "🌠", "Short i"], ["ring", "💍", "Short i"], ["king", "🤴", "Short i"], ["sing", "🎤", "Short i"], ["dog", "🐶", "Short o"], ["log", "🪵", "Short o"], ["box", "📦", "Short o"], ["fox", "🦊", "Short o"], ["hot", "🥵", "Short o"], ["hog", "🐗", "Short o"], ["dot", "⚫", "Short o"], ["cop", "👮", "Short o"], ["mom", "👩", "Short o"], ["sock", "🧦", "Short o"], ["rock", "🪨", "Short o"], ["lock", "🔒", "Short o"], ["frog", "🐸", "Short o"], ["doll", "🪆", "Short o"], ["stop", "🛑", "Short o"], ["golf", "⛳", "Short o"], ["fog", "🌫️", "Short o"], ["shop", "🛍️", "Short o"], ["song", "🎵", "Short o"], ["sun", "☀️", "Short u"], ["bus", "🚌", "Short u"], ["cup", "☕", "Short u"], ["bug", "🐛", "Short u"], ["hug", "🫂", "Short u"], ["nut", "🥜", "Short u"], ["hut", "🛖", "Short u"], ["pup", "🐕", "Short u"], ["run", "🏃", "Short u"], ["cut", "✂️", "Short u"], ["sub", "🥪", "Short u"], ["duck", "🦆", "Short u"], ["drum", "🥁", "Short u"], ["plug", "🔌", "Short u"], ["puck", "🏒", "Short u"], ["bull", "🐂", "Short u"], ["ball", "⚽", "Short u"], ["c-a-ke", "🎂", "Magic e"], ["k-i-te", "🪁", "Magic e"], ["b-i-ke", "🚲", "Magic e"], ["b-o-ne", "🦴", "Magic e"], ["r-o-se", "🌹", "Magic e"], ["n-o-se", "👃", "Magic e"], ["c-o-ne", "🍦", "Magic e"], ["g-a-me", "🎮", "Magic e"], ["h-o-me", "🏠", "Magic e"], ["r-o-pe", "🪢", "Magic e"], ["d-i-ce", "🎲", "Magic e"], ["r-i-ce", "🍚", "Magic e"], ["m-i-ce", "🐭", "Magic e"], ["f-a-ce", "🙂", "Magic e"], ["w-a-ve", "👋", "Magic e"], ["f-i-ve", "5️⃣", "Magic e"], ["n-i-ne", "9️⃣", "Magic e"], ["f-i-re", "🔥", "Magic e"], ["p-i-ne", "🌲", "Magic e"], ["l-a-ke", "🏞️", "Magic e"], ["h-o-le", "🕳️", "Magic e"], ["a-xe", "🪓", "Magic e"], ["tree", "🌳", "Vowel teams"], ["bee", "🐝", "Vowel teams"], ["feet", "🦶", "Vowel teams"], ["seed", "🌱", "Vowel teams"], ["jeep", "🚙", "Vowel teams"], ["d-eer", "🦌", "Vowel teams"], ["moon", "🌙", "Vowel teams"], ["boot", "👢", "Vowel teams"], ["book", "📖", "Vowel teams"], ["cook", "🧑‍🍳", "Vowel teams"], ["hook", "🪝", "Vowel teams"], ["rain", "🌧️", "Vowel teams"], ["nail", "💅", "Vowel teams"], ["mail", "📬", "Vowel teams"], ["pail", "🪣", "Vowel teams"], ["sail", "⛵", "Vowel teams"], ["boat", "🚤", "Vowel teams"], ["goat", "🐐", "Vowel teams"], ["road", "🛣️", "Vowel teams"], ["coat", "🧥", "Vowel teams"], ["soap", "🧼", "Vowel teams"], ["leaf", "🍃", "Vowel teams"], ["seal", "🦭", "Vowel teams"], ["bean", "🫘", "Vowel teams"], ["meat", "🍖", "Vowel teams"], ["tea", "🍵", "Vowel teams"], ["p-ie", "🥧", "Vowel teams"], ["t-ie", "👔", "Vowel teams"], ["k-ey", "🔑", "Vowel teams"], ["toy", "🧸", "Vowel teams"], ["boy", "👦", "Vowel teams"], ["coin", "🪙", "Vowel teams"], ["oil", "🛢️", "Vowel teams"], ["cow", "🐄", "Vowel teams"], ["owl", "🦉", "Vowel teams"], ["snow", "❄️", "Vowel teams"], ["town", "🏘️", "Vowel teams"], ["bowl", "🥣", "Vowel teams"], ["soup", "🍲", "Vowel teams"], ["s-aw", "🪚", "Vowel teams"], ["car", "🚗", "ar · or · ir"], ["star", "⭐", "ar · or · ir"], ["jar", "🫙", "ar · or · ir"], ["arm", "💪", "ar · or · ir"], ["yarn", "🧶", "ar · or · ir"], ["corn", "🌽", "ar · or · ir"], ["fork", "🍴", "ar · or · ir"], ["horn", "📯", "ar · or · ir"], ["bird", "🐦", "ar · or · ir"], ["girl", "👧", "ar · or · ir"], ["worm", "🪱", "ar · or · ir"], ["baby", "👶", "Tricky but fun"], ["taco", "🌮", "Tricky but fun"], ["kiwi", "🥝", "Tricky but fun"], ["lion", "🦁", "Tricky but fun"], ["b-ear", "🐻", "Tricky but fun"], ["p-ear", "🍐", "Tricky but fun"], ["wolf", "🐺", "Tricky but fun"], ["l-a-mb", "🐑", "Tricky but fun"], ["sh-oe", "👟", "Tricky but fun"], ["d-oor", "🚪", "Tricky but fun"], ["ear", "👂", "Tricky but fun"], ["salt", "🧂", "Tricky but fun"], ["cold", "🥶", "Tricky but fun"], ["ski", "⛷️", "Tricky but fun"], ["fly", "🪰", "Tricky but fun"], ["cry", "😭", "Tricky but fun"], ["pony", "🐴", "Tricky but fun"], ["dodo", "🦤", "Tricky but fun"], ["swan", "🦢", "Tricky but fun"], ["ape", "🦍", "Tricky but fun"]];
+const key=w=>w.replace(/[-·.]/g,'').toLowerCase();
+const BMAP=new Map(BANK.map(b=>[key(b[0]),b]));
+const picOf=w=>{const k=key(w);return st.pics[k]?{img:st.pics[k]}:BMAP.has(k)?{em:BMAP.get(k)[1]}:null};
+const SKINS=[['classic','Classic'],['dozer','Bulldozer'],['dino','Dinosaur'],['space','Rocket'],['train','Train'],['shark','Shark'],['car','Race car']];
+try{const s=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('soundSliders.v1'));if(s&&Array.isArray(s.words)&&s.words.length)st={...st,...s}}catch(e){}
+if(!st.pics||typeof st.pics!=='object')st.pics={};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const $=id=>document.getElementById(id);
+const GR=['tch','igh','sh','ch','th','wh','ph','ck','ng','qu','ee','oo','ai','ay','oa','ar','or','er','ir','ur','ea','oi','oy','ou','ow'];
+
+const STOP=new Set(['b','c','d','g','j','k','p','q','t','x','ck','ch','tch','qu','dge','cc','kk']);
+const isStop=t=>{t=t.toLowerCase();if(STOP.has(t))return true;
+  if(t.length===2&&t[1]==='e'&&!/[aeiou]/.test(t[0]))return STOP.has(t[0]); /* silent e: ke, te, pe */
+  /* letter buddies: a doubled quick letter (pp, tt, bb, dd, gg) is still quick */
+  return t.length>1&&[...t].every(c=>c===t[0])&&STOP.has(t[0])};
+function split(w){
+  if(/[-·.]/.test(w))return w.split(/[-·.]+/).filter(Boolean);
+  if(!st.group)return [...w];
+  const out=[],lw=w.toLowerCase();let k=0;
+  while(k<w.length){
+    let g=GR.find(x=>lw.startsWith(x,k));
+    if(!g&&k+1<w.length&&lw[k]===lw[k+1]&&/[bcdfghjklmnpqrstvwxz]/.test(lw[k]))g=lw.slice(k,k+2);
+    const n=g?g.length:1;out.push(w.slice(k,k+n));k+=n;
+  }
+  return out;
+}
+
+const board=$('board'),yay=$('yay');
+let doneCount=0;
+function cheer(){yay.classList.remove('go');void yay.offsetWidth;yay.classList.add('go')}
+
+function mk(col,fast){
+  const w=col.querySelector('.word'),s=col.querySelector('.slider'),tr=s.querySelector('.segs'),th=s.querySelector('.thumb');
+  const o={x:0,units:[],max:1,done:false,w,th,fx:s.querySelector('.trailfx')};
+  o.layout=()=>{
+    const wr=w.getBoundingClientRect();
+    o.units=[...w.children].map(u=>{const r=u.getBoundingClientRect();return{l:r.left-wr.left,r:r.right-wr.left,el:u}});
+    if(!o.units.length)return;
+    const W=w.offsetWidth;s.style.width=W+'px';o.max=o.units[o.units.length-1].r-2;
+    const first=o.units[0].l,last=o.units[o.units.length-1].r;
+    const mk=(u,stop,on)=>stop
+      ?`<i class="mk stop${on?' on':''}" style="left:${(u.l+u.r)/2-7}px"></i>`
+      :(()=>{const wd=Math.max(22,u.r-u.l-14);return`<i class="mk" style="left:${(u.l+u.r)/2-wd/2}px;width:${wd}px"></i>`})();
+    const one=o.units.length===1;
+    o.p0=first-8;
+    tr.innerHTML=`<i class="pill" style="left:${first-8}px;width:${last-first+16}px"><b class="trail"></b></i>`+
+      (fast?(one?mk(o.units[0],true,true):''):o.units.map(u=>mk(u,isStop(u.el.textContent))).join(''));
+    o.mks=fast?[]:[...tr.querySelectorAll('.mk')];o.trail=tr.querySelector('.trail');
+    o.set(o.x);
+  };
+  o.set=x=>{
+    x=Math.max(0,Math.min(o.max,x));o.x=x;
+    th.style.transform=`translateX(${x}px)`;o.fx.style.width=x+'px';
+    if(o.trail){o.trail.style.width=(x>1?Math.min(100,x/(o.max-3)*100):0)+'%';s.classList.toggle('done',x>=o.max-3)}
+    if(fast){o.units.forEach(u=>u.el.classList.toggle('on',x>8))}
+    else{let a=-1;if(x>3)o.units.forEach((u,i)=>{if(u.l<=x)a=i});o.units.forEach((u,i)=>{u.el.classList.toggle('on',i<=a);o.mks[i]&&o.mks[i].classList.toggle('on',i<=a)})}
+    s.setAttribute('aria-valuenow',Math.round(x/o.max*100));
+    if(!o.done&&x>=o.max-3){o.done=true;if(sliders.every(z=>z.done))finish()}
+  };
+  o.reset=()=>{o.done=false;o.set(0)};
+  let sx=0,ox=0,drag=false;
+  s.addEventListener('pointerdown',e=>{
+    if(o.done)o.reset();
+    drag=true;sx=e.clientX;ox=o.x;s.setPointerCapture(e.pointerId);s.classList.add('grab');e.preventDefault();
+  });
+  s.addEventListener('pointermove',e=>{if(drag)o.set(ox+e.clientX-sx)});
+  const up=()=>{drag=false;s.classList.remove('grab')};
+  s.addEventListener('pointerup',up);s.addEventListener('pointercancel',up);
+  s.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight'){o.set(o.x+12);e.preventDefault()}
+    else if(e.key==='ArrowLeft'){o.set(o.x-12);e.preventDefault()}
+    else if(e.key==='Home'){o.reset();e.preventDefault()}
+  });
+  return o;
+}
+const sliders=[mk($('slowCol'),false),mk($('fastCol'),true)];
+
+function size(){
+  const segs=[...sliders[0].w.children];if(!segs.length)return;
+  const chars=segs.reduce((n,u)=>n+u.textContent.length,0);
+  const avail=$('slowCol').clientWidth-90;
+  const maxF=Math.min(150,Math.max(60,innerHeight*.2));
+  const fs=Math.max(28,Math.min(maxF,avail/(chars*.6+segs.length*.06)));
+  sliders.forEach(o=>o.w.style.fontSize=fs+'px');
+}
+
+function show(){
+  if(st.i>=st.words.length)st.i=0;
+  const raw=st.words[st.i]||'';
+  const segs=split(raw);
+  sliders.forEach(o=>{
+    o.w.textContent='';
+    segs.forEach(sg=>{const sp=document.createElement('span');sp.className='u';sp.textContent=sg;o.w.append(sp)});
+  });
+  size();
+  sliders.forEach(o=>{o.x=0;o.done=false;o.layout()});
+  $('prompt').textContent=segs.length>1?'Sound out this word, then say it fast.':'Say the sound slowly, then fast.';
+  $('count').textContent=`${st.i+1}/${st.words.length}`;
+  chips();
+}
+function relayout(){size();sliders.forEach(o=>o.layout())}
+
+function chips(){
+  const c=$('chips');c.textContent='';
+  st.words.forEach((w,i)=>{
+    const d=document.createElement('div');d.className='chip'+(i===st.i?' cur':'');
+    const b=document.createElement('button');b.type='button';b.textContent=w.replace(/[-·.]/g,'');
+    b.onclick=()=>{st.i=i;save();show();board.scrollIntoView({behavior:'smooth',block:'start'})};
+    const k=key(w),bk=BMAP.get(k);
+    if(st.pics[k]){const pb=document.createElement('button');pb.type='button';pb.className='pic';pb.setAttribute('aria-label','Change photo for '+w);const im=document.createElement('img');im.src=st.pics[k];im.alt='';pb.append(im);pb.onclick=()=>{picFor=k;$('file').click()};d.append(pb)}
+    else if(!bk){const pb=document.createElement('button');pb.type='button';pb.className='pic';pb.textContent='📷';pb.setAttribute('aria-label','Add a photo for '+w);pb.onclick=()=>{picFor=k;$('file').click()};d.append(pb)}
+    const x=document.createElement('button');x.type='button';x.className='x';x.textContent='×';x.setAttribute('aria-label','Remove '+w);
+    x.onclick=()=>{if(st.words.length<2)return;st.words.splice(i,1);if(st.i>=i&&st.i>0)st.i--;save();show()};
+    d.prepend(b);d.append(x);c.append(d);
+  });
+}
+
+$('add').addEventListener('submit',e=>{
+  e.preventDefault();
+  const v=$('inp').value.split(/[,\s]+/).map(t=>t.trim().slice(0,20)).filter(Boolean);
+  if(!v.length)return;
+  st.words.push(...v);st.i=st.words.length-v.length;$('inp').value='';save();show();
+});
+$('group').checked=st.group;
+$('group').addEventListener('change',e=>{st.group=e.target.checked;save();show()});
+$('next').onclick=()=>{st.i=(st.i+1)%st.words.length;save();show()};
+$('prev').onclick=()=>{st.i=(st.i-1+st.words.length)%st.words.length;save();show()};
+$('again').onclick=()=>sliders.forEach(o=>o.reset());
+$('toList').onclick=()=>{$('list').scrollIntoView({behavior:'smooth'});setTimeout(()=>$('inp').focus({preventScroll:true}),400)};
+$('shuffle').onclick=()=>{const cur=st.words[st.i];for(let i=st.words.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[st.words[i],st.words[j]]=[st.words[j],st.words[i]]}st.i=st.words.indexOf(cur);save();show()};
+$('reset').onclick=()=>{st.words=DEF.slice();st.i=0;save();show()};
+
+function skin(){
+  if(!SKINS.some(s=>s[0]===st.skin))st.skin='classic';
+  board.dataset.skin=st.skin;board.classList.toggle('fx',!!st.fx);$('fxOn').checked=!!st.fx;
+  sliders.forEach(o=>{o.th.textContent='';o.th.append($(st.skin).content.cloneNode(true))});
+  const box=$('skins');box.textContent='';
+  SKINS.forEach(([id,name])=>{
+    const b=document.createElement('button');b.type='button';b.className='skin';b.setAttribute('aria-pressed',id===st.skin);
+    b.append($(id).content.cloneNode(true),document.createTextNode(name));
+    b.onclick=()=>{st.skin=id;save();skin()};
+    box.append(b);
+  });
+}
+$('fxOn').addEventListener('change',e=>{st.fx=e.target.checked;save();skin()});
+skin();
+function finish(){
+  const w=st.words[st.i]||'',pic=picOf(w);
+  if(!st.quiz||!pic){cheer();return}
+  setTimeout(()=>quiz(w,pic),350);
+}
+function face(p){return p.img?`<img alt="" src="${p.img.replace(/"/g,'')}">`:p.em}
+function quiz(w,pic){
+  const k=key(w);
+  const pool=BANK.filter(b=>key(b[0])!==k&&b[1]!==pic.em);
+  const picks=[];while(picks.length<2&&pool.length){picks.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0])}
+  const opts=[{p:pic,ok:true},...picks.map(b=>({p:{em:b[1]},ok:false}))].sort(()=>Math.random()-.5);
+  $('qw').textContent=w.replace(/[-·.]/g,'');
+  const box=$('opts');box.textContent='';
+  opts.forEach(o=>{const b=document.createElement('button');b.type='button';b.className='opt';b.innerHTML=face(o.p);
+    b.setAttribute('aria-label',o.ok?'picture choice':'picture choice');
+    b.onclick=()=>{if(o.ok){b.classList.add('yes');setTimeout(()=>{$('quiz').hidden=true;cheer()},900)}else{b.classList.add('no');b.disabled=true}};
+    box.append(b)});
+  $('quiz').hidden=false;
+}
+$('qx').onclick=()=>{$('quiz').hidden=true};
+const PACKS=[...new Set(BANK.map(b=>b[2]))].map(g=>[g,BANK.filter(b=>b[2]===g).map(b=>b[0])]);
+$('packs').innerHTML=PACKS.map(([g,ws],i)=>`<div class="pack"><div><b>${g}</b><small>${ws.length} words · ${ws.slice(0,5).map(key).join(', ')}…</small></div><button class="btn" type="button" data-p="${i}">Play</button><button class="btn ghost" type="button" data-a="${i}">Add</button></div>`).join('');
+$('packs').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.p){st.words=PACKS[+b.dataset.p][1].slice();st.i=0}
+  else if(b.dataset.a){const have=new Set(st.words.map(key));const add=PACKS[+b.dataset.a][1].filter(w=>!have.has(key(w)));if(!add.length)return;st.i=st.words.length;st.words.push(...add)}
+  else return;
+  save();show();board.scrollIntoView({behavior:'smooth',block:'start'});
+});
+$('quizOn').checked=!!st.quiz;
+$('quizOn').addEventListener('change',e=>{st.quiz=e.target.checked;save()});
+let picFor=null;
+$('file').addEventListener('change',e=>{
+  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f||!picFor)return;
+  const im=new Image(),url=URL.createObjectURL(f);
+  im.onload=()=>{const m=240,sc=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);st.pics[picFor]=c.toDataURL('image/jpeg',.8);save();chips()};
+  im.src=url;
+});
+const ro=new ResizeObserver(()=>relayout());ro.observe($('stage'));
+$('startBtn').onclick=()=>{$('menu').hidden=true};
+show();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(relayout);
+}
+</script>
+</body>
+</html>
