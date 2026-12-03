@@ -39,6 +39,11 @@
   .seg button.on{background:var(--yellow);color:#1a1200;border-color:var(--yellow);font-weight:800}
   .go{display:block;width:100%;margin-top:14px;padding:14px;border:none;border-radius:12px;background:var(--yellow);color:#1a1200;font:inherit;font-size:18px;font-weight:900;cursor:pointer;letter-spacing:.5px;text-align:center;text-decoration:none}
   .go.alt{background:#332b21;color:var(--ink);margin-top:8px;font-size:15px;font-weight:700}
+.tune+.tune,.go+.tune,.rec+.tune{margin-top:10px}
+  .tune summary small{color:var(--mute);font-weight:400;font-size:13px;margin-left:4px}
+  .tune.help{font-size:12px;line-height:1.5}
+  .tune.help summary{font-size:15px;color:var(--ink)}
+  .tune.help summary~*{margin-top:8px}
   .help{font-size:12px;color:var(--mute);margin-top:12px;line-height:1.5}
   .help kbd{background:#332b21;border-radius:4px;padding:1px 5px;color:var(--ink);font-family:inherit}
   .tune{margin-top:14px;border:1px solid #3a3226;border-radius:12px;padding:10px 12px;background:#15120e}
@@ -67,22 +72,24 @@
       <button data-v="1">1 vs computer</button><button data-v="2">2 players</button></div></div>
     <div class="row" id="aiRow"><label>Computer driver</label><div class="seg" data-k="ai">
       <button data-v="easy">Rookie</button><button data-v="medium">Foreman</button><button data-v="hard">Boss</button></div></div>
-    <div class="row"><label>First to</label><div class="seg" data-k="target">
-      <button data-v="3">3</button><button data-v="5">5</button><button data-v="7">7</button><button data-v="10">10</button></div></div>
-    <div class="row"><label>Boulders</label><div class="seg" data-k="balls">
-      <button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div></div>
-    <div class="row"><label>Helper (bigger dozer, smaller truck to guard)</label><div class="seg" data-k="helper" id="helperSeg"></div></div>
-    <div class="row"><label>Dozer drive (Exact = sticks right under your finger)</label><div class="seg" data-k="drive">
-      <button data-v="smooth">Smooth</button><button data-v="exact">Exact</button></div></div>
+    <button class="go" id="startBtn">START DIGGING</button>
+    <details class="tune" id="opts"><summary>More options <small id="optSum"></small></summary>
+      <div class="row" data-sum="First to {}"><label>First to</label><div class="seg" data-k="target">
+        <button data-v="3">3</button><button data-v="5">5</button><button data-v="7">7</button><button data-v="10">10</button></div></div>
+      <div class="row" data-sum="Boulders: {}"><label>Boulders</label><div class="seg" data-k="balls">
+        <button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div></div>
+      <div class="row" data-sum="Helper: {}"><label>Helper (bigger dozer, smaller truck to guard)</label><div class="seg" data-k="helper" id="helperSeg"></div></div>
+      <div class="row" data-sum="{} drive"><label>Dozer drive (Exact = sticks right under your finger)</label><div class="seg" data-k="drive">
+        <button data-v="smooth">Smooth</button><button data-v="exact">Exact</button></div></div>
+    </details>
     <details class="tune"><summary>Tuning</summary>
       <div id="tuneRows"></div>
       <button class="go alt" id="tuneReset" type="button">Reset tuning</button>
     </details>
-    <button class="go" id="startBtn">START DIGGING</button>
-    <div class="help">
+    <details class="tune help"><summary>How to play</summary><div>
       <b>Touch:</b> put your finger on your half of the site and your dozer drives to it. Push the boulder into the far truck.<br>
       <b>Keys:</b> Yellow <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> · Blue <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> (with 1 player, either works). Mouse: click and drag.
-    </div>
+    </div></details>
   </div>
 </div>
 
@@ -394,6 +401,7 @@ function syncMenu(){
   document.getElementById('helperSeg').innerHTML=opts.map(([v,l])=>`<button data-v="${v}">${l}</button>`).join('');
   document.querySelectorAll('.seg[data-k]').forEach(s=>{ const k=s.dataset.k; s.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===String(settings[k]))); });
   document.getElementById('aiRow').style.display=two?'none':'';
+  { const os=document.getElementById('optSum'); if(os) os.textContent=[...document.querySelectorAll('#opts .row[data-sum]')].filter(r=>r.style.display!=='none').map(r=>{const b=r.querySelector('.seg button.on');return b?r.dataset.sum.replace('{}',b.textContent):'';}).filter(Boolean).join(' · '); }
 }
 document.querySelectorAll('.seg[data-k]').forEach(s=>s.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; settings[s.dataset.k]=b.dataset.v; save(); syncMenu(); setup(); renderBg(); }));
 document.getElementById('tuneRows').innerHTML=TUNE_SPEC.map(r=>`<div class="trow"><div class="tl"><span>${r[1]}</span><span id="tv_${r[0]}"></span></div><input type="range" id="t_${r[0]}" min="${r[2]}" max="${r[3]}" step="${r[4]}" aria-label="${r[1]}"></div>`).join('');

@@ -111,6 +111,8 @@ body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 var(--font);ov
 .drawer{margin-top:16px;background:var(--card);border-radius:20px;padding:16px 18px}
 .drawer h2{font-size:20px;margin:0 0 8px}
 .fold{margin-top:18px}
+.fold+.fold{margin-top:6px}
+.sub3{font-size:16px;margin:4px 0 8px}
 .fold summary{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;list-style:none;border-radius:10px}
 .fold summary::-webkit-details-marker{display:none}
 .fold summary::before{content:"▸";font-size:18px;color:var(--mut);transition:transform .15s}
@@ -200,16 +202,19 @@ label.tg input{width:22px;height:22px;accent-color:var(--blue)}
       <p class="hint" style="margin-top:0">200 picture words, easiest first. <b>Play</b> swaps your list for the pack; <b>Add</b> tacks it on.</p>
       <div class="packs" id="packs"></div>
     </details>
-    <label class="tg"><input type="checkbox" id="quizOn"> Picture check after each word ("Which one is it?")</label>
     <input type="file" id="file" accept="image/*" hidden>
-    <h2 style="margin-top:18px">Slider style</h2>
-    <div class="skins" id="skins"></div>
-    <label class="tg"><input type="checkbox" id="fxOn"> Leave a trail behind the slider (dirt, footprints, smoke…)</label>
-    <div class="row">
+    <details class="fold">
+      <summary><h2>More settings</h2></summary>
+      <h3 class="sub3">Slider style</h3>
+      <div class="skins" id="skins"></div>
+      <label class="tg"><input type="checkbox" id="fxOn"> Leave a trail behind the slider (dirt, footprints, smoke…)</label>
+      <label class="tg"><input type="checkbox" id="quizOn"> Picture check after each word ("Which one is it?")</label>
       <label class="tg"><input type="checkbox" id="group"> Keep sound teams together (sh, ch, ee, ll…)</label>
-      <button class="btn ghost" id="shuffle" type="button">Shuffle</button>
-      <button class="btn ghost" id="reset" type="button">Restore starter words</button>
-    </div>
+      <div class="row" style="margin-top:6px">
+        <button class="btn ghost" id="shuffle" type="button">Shuffle</button>
+        <button class="btn ghost" id="reset" type="button">Restore starter words</button>
+      </div>
+    </details>
   </section>
 </div>
 

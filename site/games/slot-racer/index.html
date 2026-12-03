@@ -70,6 +70,7 @@
   .row label{display:block;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px}
   .seg{display:flex;gap:6px;flex-wrap:wrap}
   .seg button{flex:1;min-width:70px;padding:10px 8px;border-radius:10px;border:1px solid #2c3640;background:#1b222a;color:var(--ink);font-size:14px;cursor:pointer}
+  .seg[data-k=track] button{padding:10px 4px}
   .seg button.on{background:var(--accent);color:#111;border-color:var(--accent);font-weight:700}
   .go{width:100%;margin-top:14px;padding:14px;border:none;border-radius:12px;background:var(--p1);color:#fff;font-size:18px;font-weight:800;cursor:pointer;letter-spacing:.5px}
   .go.alt{background:#2a333d;margin-top:8px;font-size:15px}
@@ -82,6 +83,11 @@
   .trow .tl span:last-child{color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
   .trow input{width:100%;accent-color:var(--accent);height:28px;margin:2px 0 0}
   .help{font-size:12px;color:var(--mute);margin-top:12px;line-height:1.5}
+  .tune+.tune,.go+.tune,.rec+.tune{margin-top:10px}
+  .tune summary small{color:var(--mute);font-weight:400;font-size:13px;margin-left:4px}
+  .tune.help{font-size:12px;line-height:1.5}
+  .tune.help summary{font-size:15px;color:var(--ink)}
+  .tune.help summary~*{margin-top:8px}
   .help kbd{background:#252d36;border-radius:4px;padding:1px 5px;color:var(--ink);font-family:inherit}
   table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
   td,th{padding:7px 4px;text-align:left;border-bottom:1px solid #252d36}
@@ -115,27 +121,30 @@
         <div class="row"><label>Mode</label><div class="seg" data-k="mode">
           <button data-v="solo">Solo vs AI</button><button data-v="duel">2 Players</button><button data-v="duelai">2P + AI</button></div></div>
         <div class="row"><label>Track</label><div class="seg" data-k="track"></div></div>
-        <div class="row"><label>Laps</label><div class="seg" data-k="laps">
-          <button data-v="4">4</button><button data-v="6">6</button><button data-v="10">10</button></div></div>
-        <div class="row"><label>Crashes</label><div class="seg" data-k="crash">
-          <button data-v="go">Keep racing</button><button data-v="stop">Track call</button></div></div>
-        <div class="row"><label>Who can fly off</label><div class="seg" data-k="fly">
-          <button data-v="on">Everyone</button><button data-v="p1" id="flyP1">Not P1</button><button data-v="p2" id="flyP2">Not P2</button><button data-v="off">Nobody</button></div></div>
         <div class="row" id="aiRow"><label>AI drivers</label><div class="seg" data-k="ai">
           <button data-v="easy">Easy</button><button data-v="medium">Medium</button><button data-v="hard">Hard</button></div></div>
+        <button class="go" id="startBtn">START RACE</button>
+        <div class="rec" id="recLine"></div>
+        <details class="tune" id="opts"><summary>More options <small id="optSum"></small></summary>
+          <div class="row" data-sum="{} laps"><label>Laps</label><div class="seg" data-k="laps">
+            <button data-v="4">4</button><button data-v="6">6</button><button data-v="10">10</button></div></div>
+          <div class="row" data-sum="Crashes: {}"><label>Crashes</label><div class="seg" data-k="crash">
+            <button data-v="go">Keep racing</button><button data-v="stop">Track call</button><button data-v="off">No crashes</button></div></div>
+          <div class="row" id="flyRow" data-sum="Fly off: {}"><label>Who can fly off</label><div class="seg" data-k="fly">
+            <button data-v="on">Everyone</button><button data-v="p1" id="flyP1">Not P1</button><button data-v="p2" id="flyP2">Not P2</button><button data-v="off">Nobody</button></div></div>
+        </details>
         <details class="tune" id="tuneBox"><summary>Tuning: <b id="presetName">Classic</b></summary>
           <div class="row"><label>Presets</label><div class="seg" id="presetSeg"></div></div>
           <div id="tuneRows"></div>
           <button class="go alt" id="tuneReset" type="button">Reset to Classic</button>
         </details>
-        <button class="go" id="startBtn">START RACE</button>
-        <div class="rec" id="recLine"></div>
-        <div class="help">
+        <details class="tune help"><summary>How to play</summary><div>
           <b>Touch:</b> hold your throttle pad — slide toward the track for more power, back toward you for less, let go to brake. On a phone, two-player pads sit on opposite ends so you can face each other.<br>
           <b>Keys:</b> hold to throttle up to your power setting, release to ease off. Player 1 <kbd>W</kbd>/<kbd>Space</kbd>, power <kbd>A</kbd>/<kbd>D</kbd> · Player 2 <kbd>↑</kbd>/<kbd>Enter</kbd>, power <kbd>←</kbd>/<kbd>→</kbd>. Tip: set power so you just make the tightest corner, then hold.<br>
           <b>Crashes:</b> cars that touch at the crossover both fly off. "Keep racing" re-slots wrecks while everyone else carries on; "Track call" cuts the power and stops the clock until every car is back in its slot — but the call comes 1.2s after the crash (everyone else keeps racing until then), and whoever caused it is held for a 1.5s penalty at the restart. Get taken out by someone else's wreck and you're not penalized.<br>
-          <b>Crossover:</b> like a real slot track, the lanes swap sides once a lap, so every car covers the same distance every two laps. Races are an even number of laps, everyone starts on the line, and each lap counts at the checkered line.
-        </div>
+          <b>Crossover:</b> like a real slot track, the lanes swap sides once a lap, so every car covers the same distance every two laps. Races are an even number of laps, everyone starts on the line, and each lap counts at the checkered line.<br>
+          <b>No crashes:</b> cars pass straight through each other at the crossover and slide instead of flying off when they take a corner too fast.
+        </div></details>
       </div>
     </div>
 
@@ -387,7 +396,7 @@ function slotAhead(a,b){
   const along=dx*ch+dy*sh, lat=Math.abs(-dx*sh+dy*ch);
   return lat<6 ? along : null;
 }
-function canFly(car){ const f=settings.fly; return f==='on' || (f==='p1' && car.human!==0) || (f==='p2' && car.human!==1); }
+function canFly(car){ if(settings.crash==='off') return false; const f=settings.fly; return f==='on' || (f==='p1' && car.human!==0) || (f==='p2' && car.human!==1); }
 function deslot(car, push, quiet){
   const p=laneAt(track.lanes[car.lane],car.dist), px=push?push[0]:0, py=push?push[1]:0;
   car.off={x:p.x,y:p.y,vx:Math.cos(p.h)*car.v+px,vy:Math.sin(p.h)*car.v+py,a:p.h,av:(push?(Math.random()<.5?-1:1):(p.ks>=0?1:-1))*(6+car.v/80),t:0};
@@ -486,7 +495,7 @@ function update(dt){
         if(d<24 && rear.v>front.v){ const dv=rear.v-front.v; front.v+=dv*0.55; rear.v=front.v*0.9; rear.dist-=(24-d); if(dv>60){ sfx.beep(140,.06); if(rear.human>=0||front.human>=0) flash(`${rear.name} bumps ${front.name}`); } }
         continue;
       }
-      if(d<13 && (a.v>20||b.v>20)) collide(a,b);
+      if(d<13 && (a.v>20||b.v>20) && settings.crash!=='off') collide(a,b);
       continue;
     }
     if(a.off && b.off) continue;
@@ -663,6 +672,8 @@ function syncMenu(){
   if(solo && settings.fly==='p2') settings.fly='p1';
   document.getElementById('flyP1').textContent=solo?'Not me':'Not P1';
   document.getElementById('flyP2').style.display=solo?'none':'';
+  document.getElementById('flyRow').style.display=settings.crash==='off'?'none':'';
+  { const os=document.getElementById('optSum'); if(os) os.textContent=[...document.querySelectorAll('#opts .row[data-sum]')].filter(r=>r.style.display!=='none').map(r=>{const b=r.querySelector('.seg button.on');return b?r.dataset.sum.replace('{}',b.textContent):'';}).filter(Boolean).join(' · '); }
   const rec=getRecord(); document.getElementById('recLine').textContent=rec?`Lap record on ${TRACKS[+settings.track].name} (${presetOf()}): ${rec.t.toFixed(2)}s`:'';
 }
 document.querySelectorAll('.seg[data-k]').forEach(seg=>seg.addEventListener('click',e=>{
@@ -714,7 +725,8 @@ function showResults(){
   document.getElementById('resSub').textContent=`${TRACKS[+settings.track].name} · ${settings.laps} laps`;
   let bestHuman=null; cars.filter(c=>c.human>=0&&c.best!=null).forEach(c=>{if(!bestHuman||c.best<bestHuman.best)bestHuman=c;});
   const rec=getRecord(); let msg='';
-  if(settings.fly!=='on') msg='Lap records are paused while someone can’t fly off.';
+  if(settings.crash==='off') msg='Lap records are paused while crashes are off.';
+  else if(settings.fly!=='on') msg='Lap records are paused while someone can’t fly off.';
   else if(bestHuman && (!rec || bestHuman.best<rec.t)){ setRecord(bestHuman.best); msg=`New lap record: ${bestHuman.best.toFixed(2)}s by ${bestHuman.name}!`; }
   else if(rec) msg=`Lap record: ${rec.t.toFixed(2)}s`;
   document.getElementById('resRec').textContent=msg;

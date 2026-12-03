@@ -47,6 +47,11 @@
   .go{display:block;width:100%;margin-top:14px;padding:14px;border:none;border-radius:12px;background:#2f9e44;color:#fff;font:inherit;font-size:18px;font-weight:900;cursor:pointer;letter-spacing:.5px;text-align:center;text-decoration:none}
   .go.alt{background:#2a333d;margin-top:8px;font-size:15px;font-weight:700}
   .help{font-size:12px;color:var(--mute);margin-top:12px;line-height:1.5}
+  .tune+.tune,.go+.tune,.rec+.tune{margin-top:10px}
+  .tune summary small{color:var(--mute);font-weight:400;font-size:13px;margin-left:4px}
+  .tune.help{font-size:12px;line-height:1.5}
+  .tune.help summary{font-size:15px;color:var(--ink)}
+  .tune.help summary~*{margin-top:8px}
   .help kbd{background:#252d36;border-radius:4px;padding:1px 5px;color:var(--ink);font-family:inherit}
   .tune{margin-top:14px;border:1px solid #27303a;border-radius:12px;padding:10px 12px;background:#10151a}
   .tune summary{cursor:pointer;font-size:15px;min-height:28px}
@@ -82,23 +87,25 @@
     <div class="sub">Fireflies are buzzing out of the jar. Flick your tongue and gobble the most before they're gone!</div>
     <div class="row"><label>Players</label><div class="seg" data-k="players">
       <button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button></div></div>
-    <div class="row" id="cpuRow"><label>Empty seats</label><div class="seg" data-k="cpu">
-      <button data-v="fill">Computer frogs</button><button data-v="none">Leave empty</button></div></div>
     <div class="row" id="lvlRow"><label>Computer frogs</label><div class="seg" data-k="ai">
       <button data-v="easy">Sleepy</button><button data-v="medium">Hungry</button><button data-v="hard">Starving</button></div></div>
-    <div class="row"><label>Bugs</label><div class="seg" data-k="bugs">
-      <button data-v="15">15</button><button data-v="25">25</button><button data-v="40">40</button></div></div>
-    <div class="row"><label>Aim help</label><div class="seg" data-k="assist" id="assistSeg"></div></div>
+    <button class="go" id="startBtn">START FEAST</button>
+    <details class="tune" id="opts"><summary>More options <small id="optSum"></small></summary>
+      <div class="row" id="cpuRow" data-sum="Empty seats: {}"><label>Empty seats</label><div class="seg" data-k="cpu">
+        <button data-v="fill">Computer frogs</button><button data-v="none">Leave empty</button></div></div>
+      <div class="row" data-sum="{} bugs"><label>Bugs</label><div class="seg" data-k="bugs">
+        <button data-v="15">15</button><button data-v="25">25</button><button data-v="40">40</button></div></div>
+      <div class="row" data-sum="Aim help: {}"><label>Aim help</label><div class="seg" data-k="assist" id="assistSeg"></div></div>
+    </details>
     <details class="tune"><summary>Tuning</summary>
       <div id="tuneRows"></div>
       <button class="go alt" id="tuneReset" type="button">Reset tuning</button>
     </details>
-    <button class="go" id="startBtn">START FEAST</button>
-    <div class="help">
+    <details class="tune help"><summary>How to play</summary><div>
       <b>Touch:</b> tap your pad to flick your tongue — tap toward your left to aim left, the middle to aim straight, your right to aim right. Tap fast!<br>
       <b>Keys:</b> P1 <kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> · P2 <kbd>J</kbd><kbd>K</kbd><kbd>L</kbd> or <kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> · P3 <kbd>Z</kbd><kbd>X</kbd><kbd>C</kbd> · P4 <kbd>B</kbd><kbd>N</kbd><kbd>M</kbd> (left · straight · right as seen on screen).<br>
       <b>Golden beetles</b> are worth 3. <b>Aim help</b> nudges a tongue toward the closest bug near where you tapped.
-    </div>
+    </div></details>
   </div>
 </div>
 
@@ -432,6 +439,7 @@ function syncMenu(){
   document.querySelectorAll('.seg[data-k]').forEach(seg=>{const k=seg.dataset.k; seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===String(settings[k])));});
   document.getElementById('cpuRow').style.display=np===4?'none':'';
   document.getElementById('lvlRow').style.display=(np===4||settings.cpu==='none')?'none':'';
+  { const os=document.getElementById('optSum'); if(os) os.textContent=[...document.querySelectorAll('#opts .row[data-sum]')].filter(r=>r.style.display!=='none').map(r=>{const b=r.querySelector('.seg button.on');return b?r.dataset.sum.replace('{}',b.textContent):'';}).filter(Boolean).join(' · '); }
   if(np===1) document.getElementById('cpuRow').querySelector('[data-v="none"]').textContent='Practice alone'; else document.getElementById('cpuRow').querySelector('[data-v="none"]').textContent='Leave empty';
 }
 document.querySelectorAll('.seg[data-k]').forEach(seg=>seg.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return;
