@@ -83,6 +83,7 @@
   .trow .tl span:last-child{color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
   .trow input{width:100%;accent-color:var(--accent);height:28px;margin:2px 0 0}
   .help{font-size:12px;color:var(--mute);margin-top:12px;line-height:1.5}
+  #trackBox{margin-bottom:4px}
   .tune+.tune,.go+.tune,.rec+.tune{margin-top:10px}
   .tune summary small{color:var(--mute);font-weight:400;font-size:13px;margin-left:4px}
   .tune.help{font-size:12px;line-height:1.5}
@@ -120,7 +121,7 @@
         <div class="sub">Push it on the straights. Lift for the corners — or fly off the track.</div>
         <div class="row"><label>Mode</label><div class="seg" data-k="mode">
           <button data-v="solo">Solo vs AI</button><button data-v="duel">2 Players</button><button data-v="duelai">2P + AI</button></div></div>
-        <div class="row"><label>Track</label><div class="seg" data-k="track"></div></div>
+        <details class="tune" id="trackBox"><summary>Track: <b id="trackName"></b></summary><div class="seg" data-k="track" style="margin-top:10px"></div></details>
         <div class="row" id="aiRow"><label>AI drivers</label><div class="seg" data-k="ai">
           <button data-v="easy">Easy</button><button data-v="medium">Medium</button><button data-v="hard">Hard</button></div></div>
         <button class="go" id="startBtn">START RACE</button>
@@ -674,12 +675,14 @@ function syncMenu(){
   document.getElementById('flyP2').style.display=solo?'none':'';
   document.getElementById('flyRow').style.display=settings.crash==='off'?'none':'';
   { const os=document.getElementById('optSum'); if(os) os.textContent=[...document.querySelectorAll('#opts .row[data-sum]')].filter(r=>r.style.display!=='none').map(r=>{const b=r.querySelector('.seg button.on');return b?r.dataset.sum.replace('{}',b.textContent):'';}).filter(Boolean).join(' · '); }
+  document.getElementById('trackName').textContent=TRACKS[+settings.track].name;
   const rec=getRecord(); document.getElementById('recLine').textContent=rec?`Lap record on ${TRACKS[+settings.track].name} (${presetOf()}): ${rec.t.toFixed(2)}s`:'';
 }
 document.querySelectorAll('.seg[data-k]').forEach(seg=>seg.addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b) return;
   settings[seg.dataset.k]=b.dataset.v; try{localStorage.setItem('slotracer.settings',JSON.stringify(settings));}catch(_){}
-  syncMenu(); if(seg.dataset.k==='track'||seg.dataset.k==='mode'){ setupRace(); }
+  syncMenu(); if(seg.dataset.k==='track') document.getElementById('trackBox').open=false;
+  if(seg.dataset.k==='track'||seg.dataset.k==='mode'){ setupRace(); }
 }));
 function getRecord(){ try{ return JSON.parse(localStorage.getItem('slotracer.rec.'+settings.track+'.'+presetOf())||'null'); }catch(e){ return null; } }
 function setRecord(t){ try{ localStorage.setItem('slotracer.rec.'+settings.track+'.'+presetOf(),JSON.stringify({t})); }catch(e){} }
