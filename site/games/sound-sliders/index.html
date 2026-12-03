@@ -30,7 +30,6 @@ body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 var(--font);ov
 .back{display:inline-block;color:var(--mut);text-decoration:none;font-size:14px;margin-bottom:10px;padding:6px 0}
 .board{position:relative;background:var(--board);border:clamp(8px,1.6vw,18px) solid var(--frame);border-radius:28px;color:var(--ink);padding:16px clamp(12px,3vw,32px) 18px;min-height:min(78vh,640px);display:flex;flex-direction:column;overflow:hidden}
 .board[data-skin=dino]{--board:#cdeac0;--dim:#a9c79d;--ink:#1f3a1c}
-.board[data-skin=dino] .lab{filter:brightness(.85)}
 .board[data-skin=space]{--board:#1c1f4a;--ink:#fff;--dim:#4c5388;background:radial-gradient(circle at 12% 20%,#fff8 0 1.5px,transparent 2px),radial-gradient(circle at 78% 14%,#fff9 0 1.2px,transparent 2px),radial-gradient(circle at 64% 82%,#fff7 0 1.5px,transparent 2px),radial-gradient(circle at 30% 70%,#fff6 0 1px,transparent 2px),radial-gradient(circle at 90% 60%,#fff8 0 1.3px,transparent 2px),radial-gradient(circle at 46% 34%,#fff5 0 1px,transparent 2px),#1c1f4a}
 .board[data-skin=space] #slowCol{--fill:#a08cff}.board[data-skin=space] #fastCol{--fill:#ff6474}
 .board[data-skin=space] .count{color:#b9bde6}
@@ -97,10 +96,8 @@ body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 var(--font);ov
 .mk.on{opacity:1}
 .board{--stop:#e5384a}.board[data-skin=space]{--stop:#ff6474}
 #slowCol{--fill:#6a4be0}#fastCol{--fill:#e5384a}
-#slowCol .lab,#fastCol .lab{color:var(--fill);font-weight:700}
 .thumb{position:absolute;left:0;top:32px;width:84px;margin-left:-42px;will-change:transform;filter:drop-shadow(0 3px 0 #0002)}
 .thumb svg{display:block;width:100%}
-.lab{font-size:14px;color:#7b5d86;margin-top:2px}
 .arrows{display:flex;flex-direction:column;gap:10px;align-items:center}
 .arrows .ic{background:#fff;box-shadow:0 2px 0 #0002}
 .count{font-size:13px;color:#7b5d86}
@@ -163,14 +160,12 @@ label.tg input{width:22px;height:22px;accent-color:var(--blue)}
         <div class="pair">
           <div class="word" aria-hidden="true"></div>
           <div class="slider" tabindex="0" role="slider" aria-label="Slow slider"><div class="trailfx"><div class="cars"><svg viewBox="0 0 132 40" aria-hidden="true"><path d="M58 26h12M124 26h8" stroke="#2a1f5c" stroke-width="3"/><rect x="2" y="8" width="56" height="22" rx="3" fill="#f5b700"/><rect x="2" y="5" width="56" height="5" rx="2" fill="#c98f00"/><rect x="70" y="10" width="54" height="20" rx="3" fill="#4cc26a"/><path d="M74 14h46" stroke="#3a9f50" stroke-width="3"/><g fill="#2b2b38"><circle cx="14" cy="33" r="5"/><circle cx="46" cy="33" r="5"/><circle cx="82" cy="33" r="5"/><circle cx="112" cy="33" r="5"/></g></svg></div></div><div class="segs"></div><div class="thumb"></div></div>
-          <div class="lab">slowly</div>
         </div>
       </div>
       <div class="col" id="fastCol">
         <div class="pair">
           <div class="word" aria-hidden="true"></div>
           <div class="slider" tabindex="0" role="slider" aria-label="Fast slider"><div class="trailfx"><div class="cars"><svg viewBox="0 0 132 40" aria-hidden="true"><path d="M58 26h12M124 26h8" stroke="#2a1f5c" stroke-width="3"/><rect x="2" y="8" width="56" height="22" rx="3" fill="#f5b700"/><rect x="2" y="5" width="56" height="5" rx="2" fill="#c98f00"/><rect x="70" y="10" width="54" height="20" rx="3" fill="#4cc26a"/><path d="M74 14h46" stroke="#3a9f50" stroke-width="3"/><g fill="#2b2b38"><circle cx="14" cy="33" r="5"/><circle cx="46" cy="33" r="5"/><circle cx="82" cy="33" r="5"/><circle cx="112" cy="33" r="5"/></g></svg></div></div><div class="segs"></div><div class="thumb"></div></div>
-          <div class="lab">fast</div>
         </div>
       </div>
       <div class="arrows">
